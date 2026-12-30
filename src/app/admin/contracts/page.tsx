@@ -31,7 +31,7 @@ export default async function AdminContractsPage() {
 
       <CreateContractForm people={people} />
 
-      <div className="overflow-x-auto rounded-md border bg-white">
+      <div className="overflow-x-auto rounded-xl border border-surface-border bg-white shadow-card">
         <table className="w-full text-sm">
           <thead className="border-b bg-gray-50 text-left text-xs uppercase text-gray-500">
             <tr>

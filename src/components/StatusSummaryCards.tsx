@@ -56,7 +56,7 @@ export default function StatusSummaryCards({ summary }: { summary: StatusSummary
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {ORDER.map((s) => (
-          <div key={s} className="rounded-md border bg-white p-3">
+          <div key={s} className="rounded-xl border border-surface-border bg-white shadow-card p-3">
             <p className="flex items-center gap-2 text-xs text-gray-500">
               <span className={`inline-block h-2.5 w-2.5 rounded-full ${STATUS_STYLES[s].dot}`} />
               {STATUS_LABELS[s]}

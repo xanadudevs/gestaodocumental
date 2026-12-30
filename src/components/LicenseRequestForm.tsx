@@ -28,7 +28,7 @@ type Coordinator = {
   unit: { name: string } | null;
 };
 
-const inputClass = "w-full rounded-md border border-gray-300 px-3 py-2 text-sm";
+const inputClass = "w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 text-sm";
 
 export default function LicenseRequestForm({
   products,
@@ -153,7 +153,7 @@ export default function LicenseRequestForm({
       {/* Campo-armadilha para bots (escondido de pessoas). */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
-      <fieldset className="flex flex-col gap-4 rounded-md border bg-white p-4">
+      <fieldset className="flex flex-col gap-4 rounded-xl border border-surface-border bg-white shadow-card p-4">
         <legend className="px-1 text-sm font-semibold">Unidade</legend>
         <div>
           <label className="mb-1 block text-sm font-medium">Unidade</label>
@@ -214,7 +214,7 @@ export default function LicenseRequestForm({
         </div>
       </fieldset>
 
-      <fieldset className="flex flex-col gap-4 rounded-md border bg-white p-4">
+      <fieldset className="flex flex-col gap-4 rounded-xl border border-surface-border bg-white shadow-card p-4">
         <legend className="px-1 text-sm font-semibold">Licença</legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -255,7 +255,7 @@ export default function LicenseRequestForm({
         </div>
       </fieldset>
 
-      <fieldset className="flex flex-col gap-4 rounded-md border bg-white p-4">
+      <fieldset className="flex flex-col gap-4 rounded-xl border border-surface-border bg-white shadow-card p-4">
         <legend className="px-1 text-sm font-semibold">Beneficiário</legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -280,7 +280,7 @@ export default function LicenseRequestForm({
         </div>
       </fieldset>
 
-      <fieldset className="flex flex-col gap-4 rounded-md border bg-white p-4">
+      <fieldset className="flex flex-col gap-4 rounded-xl border border-surface-border bg-white shadow-card p-4">
         <legend className="px-1 text-sm font-semibold">Gestor de Projeto</legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -294,7 +294,7 @@ export default function LicenseRequestForm({
         </div>
       </fieldset>
 
-      <fieldset className="flex flex-col gap-4 rounded-md border bg-white p-4">
+      <fieldset className="flex flex-col gap-4 rounded-xl border border-surface-border bg-white shadow-card p-4">
         <legend className="px-1 text-sm font-semibold">Enquadramento</legend>
         <div>
           <label className="mb-1 block text-sm font-medium">Projeto / equipa (opcional)</label>
@@ -318,7 +318,7 @@ export default function LicenseRequestForm({
       <button
         type="submit"
         disabled={submitting || full}
-        className="rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+        className="rounded-full bg-brand-600 shadow-sm transition-shadow hover:shadow-md px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
       >
         {submitting ? (edit ? "A guardar..." : "A submeter...") : edit ? "Guardar alterações" : "Submeter pedido"}
       </button>

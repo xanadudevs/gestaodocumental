@@ -171,13 +171,13 @@ export default function DocumentActions({
   const cfg = open ? CONFIG[open] : null;
 
   return (
-    <div className="rounded-md border bg-white p-4">
+    <div className="rounded-xl border border-surface-border bg-white shadow-card p-4">
       <h2 className="mb-3 text-sm font-semibold">O que queres fazer?</h2>
       <div className="flex flex-wrap gap-2">
         {actions.includes("EDIT") && (
           <Link
             href={`/documents/${documentId}/editar`}
-            className="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            className="rounded-full border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
             Editar
           </Link>
@@ -205,7 +205,7 @@ export default function DocumentActions({
               <select
                 value={toUserId}
                 onChange={(e) => setToUserId(e.target.value)}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 text-sm"
               >
                 <option value="">{cfg.personOptional ? "Quem me enviou o documento" : "Escolhe"}</option>
                 {people.map((p) => (
@@ -222,7 +222,7 @@ export default function DocumentActions({
               <select
                 value={contractId}
                 onChange={(e) => setContractId(e.target.value)}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 text-sm"
               >
                 <option value="">Escolhe</option>
                 {(contracts ?? []).map((c) => (
@@ -240,7 +240,7 @@ export default function DocumentActions({
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 rows={3}
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 text-sm"
               />
             </div>
           )}

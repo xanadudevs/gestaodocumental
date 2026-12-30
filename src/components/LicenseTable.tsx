@@ -147,7 +147,7 @@ export default function LicenseTable({ rows, canDelete }: { rows: LicenseRow[]; 
             <button
               onClick={grantSelected}
               disabled={granting || approving || deleting}
-              className="rounded-md bg-brand-600 px-3 py-1 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+              className="rounded-full bg-brand-600 shadow-sm transition-shadow hover:shadow-md px-3 py-1 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
             >
               {granting
                 ? "A registar..."
@@ -169,7 +169,7 @@ export default function LicenseTable({ rows, canDelete }: { rows: LicenseRow[]; 
           {error && <span className="text-red-700">{error}</span>}
         </div>
       )}
-      <div className="overflow-x-auto rounded-md border bg-white">
+      <div className="overflow-x-auto rounded-xl border border-surface-border bg-white shadow-card">
         <table className="w-full text-sm">
           <thead className="border-b bg-gray-50 text-left text-xs uppercase text-gray-500">
             <tr>

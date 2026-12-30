@@ -34,7 +34,7 @@ export default async function AccountPage() {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-xl font-semibold">A minha conta</h1>
-      <dl className="grid gap-x-6 gap-y-2 rounded-md border bg-white p-5 text-sm sm:grid-cols-[max-content_1fr]">
+      <dl className="grid gap-x-6 gap-y-2 rounded-xl border border-surface-border bg-white shadow-card p-5 text-sm sm:grid-cols-[max-content_1fr]">
         {rows.map(([label, value]) => (
           <div key={label} className="contents">
             <dt className="text-gray-500">{label}</dt>
@@ -43,7 +43,7 @@ export default async function AccountPage() {
         ))}
       </dl>
       {user.passwordHash && (
-        <div className="rounded-md border bg-white p-5">
+        <div className="rounded-xl border border-surface-border bg-white shadow-card p-5">
           <h2 className="mb-3 text-sm font-semibold">Alterar password</h2>
           <ChangePasswordForm />
         </div>

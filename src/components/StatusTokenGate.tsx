@@ -13,7 +13,7 @@ export default function StatusTokenGate({ title, invalid }: { title: string; inv
           placeholder="Token"
           className="flex-1 rounded-md border px-3 py-2 text-base sm:text-sm"
         />
-        <button className="rounded-md bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700">
+        <button className="rounded-full bg-brand-600 shadow-sm transition-shadow hover:shadow-md px-3 py-2 text-sm font-medium text-white hover:bg-brand-700">
           Entrar
         </button>
       </form>

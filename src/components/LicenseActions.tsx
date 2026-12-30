@@ -60,7 +60,7 @@ export default function LicenseActions({
   const button = "rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-60";
 
   return (
-    <div className="rounded-md border bg-white p-4">
+    <div className="rounded-xl border border-surface-border bg-white shadow-card p-4">
       <h2 className="mb-2 text-sm font-semibold">
         {canDecide ? "Decisão do coordenador" : canGrant ? "Apoio Administrativo" : "Gestão da licença"}
       </h2>
@@ -70,7 +70,7 @@ export default function LicenseActions({
           onChange={(e) => setReason(e.target.value)}
           placeholder={canDecide ? "Motivo (obrigatório se rejeitares)" : "Nota (opcional)"}
           rows={2}
-          className="mb-3 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+          className="mb-3 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 text-sm"
         />
       )}
       {error && <p className="mb-2 text-sm text-red-600">{error}</p>}

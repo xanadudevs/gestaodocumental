@@ -9,7 +9,7 @@ type Person = { id: string; label: string };
 type EntryType = { type: string; origin: string };
 type Contract = { id: string; label: string };
 
-const inputClass = "w-full rounded-md border border-gray-300 px-3 py-2 text-sm";
+const inputClass = "w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 text-sm";
 
 export default function EntryForm({
   types,
@@ -50,7 +50,7 @@ export default function EntryForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex max-w-2xl flex-col gap-4 rounded-md border bg-white p-4">
+    <form onSubmit={handleSubmit} className="flex max-w-2xl flex-col gap-4 rounded-xl border border-surface-border bg-white shadow-card p-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="mb-1 block text-sm font-medium">Tipo</label>
@@ -158,7 +158,7 @@ export default function EntryForm({
       <button
         type="submit"
         disabled={submitting}
-        className="rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+        className="rounded-full bg-brand-600 shadow-sm transition-shadow hover:shadow-md px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
       >
         {submitting ? "A registar..." : "Registar entrada"}
       </button>

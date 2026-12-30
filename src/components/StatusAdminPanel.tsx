@@ -44,7 +44,7 @@ export default function StatusAdminPanel({ empty, existing }: { empty: boolean; 
       <summary className="cursor-pointer text-sm font-medium text-gray-700">Novo sistema</summary>
       {/* Catálogo vazio: mostra a importação do Excel; depois só o "Novo sistema". */}
       {empty && (
-      <div className="mt-4 rounded-md border bg-white p-3">
+      <div className="mt-4 rounded-xl border border-surface-border bg-white shadow-card p-3">
         <p className="text-sm font-medium text-gray-700">Importar do Excel</p>
         <p className="mb-2 text-xs text-gray-500">
           Cola as colunas Unidade, Colaborador e Função/Responsabilidade copiadas do Excel. Cada
@@ -81,7 +81,7 @@ export default function StatusAdminPanel({ empty, existing }: { empty: boolean; 
               setChosen(new Set(result.items.filter((i) => !i.likelyNotSystem).map((i) => i.name)));
               setMessage("");
             }}
-            className="rounded-md bg-brand-600 px-3 py-1 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
+            className="rounded-full bg-brand-600 shadow-sm transition-shadow hover:shadow-md px-3 py-1 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
           >
             Pré-visualizar
           </button>
@@ -145,7 +145,7 @@ export default function StatusAdminPanel({ empty, existing }: { empty: boolean; 
                       setTable("");
                     }
                   }}
-                  className="mt-2 rounded-md bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
+                  className="mt-2 rounded-full bg-brand-600 shadow-sm transition-shadow hover:shadow-md px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
                 >
                   Importar {chosen.size} sistema{chosen.size === 1 ? "" : "s"}
                 </button>
@@ -204,7 +204,7 @@ export default function StatusAdminPanel({ empty, existing }: { empty: boolean; 
         </select>
         <button
           disabled={busy}
-          className="rounded-md bg-brand-600 px-3 py-1 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+          className="rounded-full bg-brand-600 shadow-sm transition-shadow hover:shadow-md px-3 py-1 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
         >
           + Sistema
         </button>
