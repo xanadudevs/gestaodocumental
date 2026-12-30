@@ -244,6 +244,18 @@ model InvoiceLine {
   @@index([contractResourceId])
 }
 
+// Tokens gastos na leitura automática de faturas, para o teto mensal (ver
+// src/lib/aiBudget.ts). Sem relação ao documento, para não se perder a conta.
+model AiUsage {
+  id         String   @id @default(cuid())
+  month      String // AAAA-MM
+  documentId String
+  tokens     Int
+  createdAt  DateTime @default(now())
+
+  @@index([month])
+}
+
 model DocumentAttachment {
   id        String   @id @default(cuid())
   fileName  String

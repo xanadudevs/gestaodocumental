@@ -86,6 +86,21 @@ saldo, tempo decorrido, valor por mês, horas por recurso e alertas. Os
 gestores veem os seus contratos; ADMIN e dirigentes veem todos. O contrato
 consome o valor **sem IVA** das faturas aprovadas.
 
+**Custos da leitura automática**: usa a API da Anthropic, que é cobrada à
+parte da subscrição do Claude. Há dois travões:
+
+- **Na conta Anthropic** (é este que garante que não pagas a mais): os planos
+  Max, Ultra e Team incluem créditos mensais de API, que se ativam ligando uma
+  organização da Console em claude.ai → Settings → Billing → API credits. Sem
+  créditos comprados e com o "auto-reload" desligado, a API para quando esses
+  créditos acabam. Os planos Pro e gratuito não incluem créditos de API.
+- **Na aplicação**: `INVOICE_READ_MONTHLY_TOKENS` (500 000 por omissão) limita
+  os tokens por mês, e ficheiros muito grandes não são lidos. O consumo
+  aparece ao ADMIN no menu "Contratos".
+
+Atingido qualquer limite, as faturas continuam a ser registadas e os dados
+preenchem-se à mão.
+
 **Informações e ofícios** (botões "+ Informação" e "+ Ofício"):
 
 1. O autor preenche o formulário (os campos seguem os templates) e fica
