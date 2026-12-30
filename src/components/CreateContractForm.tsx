@@ -27,9 +27,7 @@ export default function CreateContractForm({ people }: { people: Person[] }) {
       });
       const body = await res.json();
       if (!res.ok) throw new Error(body.error ?? "Erro ao criar contrato");
-      form.reset();
-      setOpen(false);
-      router.refresh();
+      router.push(`/contratos/${body.id}/editar`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro inesperado");
     } finally {
@@ -41,7 +39,7 @@ export default function CreateContractForm({ people }: { people: Person[] }) {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="mb-4 rounded-full bg-brand-600 shadow-sm transition-shadow hover:shadow-md px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
+        className="self-start rounded-full bg-brand-600 shadow-sm transition-shadow hover:shadow-md px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
       >
         + Novo contrato
       </button>
@@ -49,7 +47,7 @@ export default function CreateContractForm({ people }: { people: Person[] }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mb-6 flex flex-col gap-4 rounded-xl border border-surface-border bg-white shadow-card p-4">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4 rounded-xl border border-surface-border bg-white shadow-card p-4">
       <h2 className="text-sm font-semibold">Novo contrato</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
@@ -73,7 +71,7 @@ export default function CreateContractForm({ people }: { people: Person[] }) {
             ))}
           </select>
           <p className="mt-1 text-xs text-gray-500">
-            Valida as faturas deste contrato (horas, rates, valor final).
+            Preenche valor, prazo, recursos e rates, e valida as faturas deste contrato.
           </p>
         </div>
       </div>
@@ -89,7 +87,7 @@ export default function CreateContractForm({ people }: { people: Person[] }) {
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="rounded-md border px-4 py-2 text-sm text-gray-600 hover:bg-gray-50"
+          className="rounded-full border px-4 py-2 text-sm text-gray-600 hover:bg-gray-50"
         >
           Fechar
         </button>

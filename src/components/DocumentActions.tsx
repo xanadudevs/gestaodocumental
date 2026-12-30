@@ -19,18 +19,17 @@ type Action =
   | "SEND"
   | "EDIT";
 
-const CONFIG: Record<
-  Exclude<Action, "EDIT">,
-  {
-    label: string;
-    button: string;
-    requires?: "person" | "contract";
-    personOptional?: boolean;
-    text?: "required" | "optional";
-    textLabel?: string;
-    style: string;
-  }
-> = {
+type ActionConfig = {
+  label: string;
+  button: string;
+  requires?: "person" | "contract";
+  personOptional?: boolean;
+  text?: "required" | "optional";
+  textLabel?: string;
+  style: string;
+};
+
+const CONFIG: Record<Exclude<Action, "EDIT">, ActionConfig> = {
   FORWARD: {
     label: "Encaminhar",
     button: "Encaminhar",
@@ -106,12 +105,26 @@ const CONFIG: Record<
   },
 };
 
+// Numa fatura com contrato, as mesmas ações dizem outra coisa.
+function configFor(action: Exclude<Action, "EDIT">, invoice: boolean, exception: boolean): ActionConfig {
+  const base = CONFIG[action];
+  if (!invoice) return base;
+  if (action === "APPROVE")
+    return exception
+      ? { ...base, label: "Aprovar com exceção", text: "required", textLabel: "Justificação para aprovar com regras por cumprir" }
+      : { ...base, textLabel: "Nota (opcional)" };
+  if (action === "RETURN") return { ...base, label: "Devolver (não é minha)", textLabel: "Motivo da devolução" };
+  return base;
+}
+
 export default function DocumentActions({
   documentId,
   actions,
   people,
   contracts,
   defaults,
+  invoice = false,
+  exception = false,
 }: {
   documentId: string;
   actions: Action[];
@@ -120,6 +133,8 @@ export default function DocumentActions({
   contracts?: Contract[];
   // pessoa sugerida por ação, ex: para quem volta o parecer
   defaults: Partial<Record<Action, string>>;
+  invoice?: boolean; // fatura com contrato
+  exception?: boolean; // há regras do contrato por cumprir
 }) {
   const router = useRouter();
   const [open, setOpen] = useState<Exclude<Action, "EDIT"> | null>(null);
@@ -139,7 +154,7 @@ export default function DocumentActions({
 
   async function run() {
     if (!open) return;
-    const cfg = CONFIG[open];
+    const cfg = configFor(open, invoice, exception);
     if (cfg.requires === "person" && !cfg.personOptional && !toUserId) return setError("Escolhe a pessoa.");
     if (cfg.requires === "contract" && !contractId) return setError("Escolhe o contrato.");
     if (cfg.text === "required" && !text.trim()) return setError(`Preenche: ${cfg.textLabel}.`);
@@ -168,7 +183,7 @@ export default function DocumentActions({
   }
 
   if (actions.length === 0) return null;
-  const cfg = open ? CONFIG[open] : null;
+  const cfg = open ? configFor(open, invoice, exception) : null;
 
   return (
     <div className="rounded-xl border border-surface-border bg-white shadow-card p-4">
@@ -188,9 +203,9 @@ export default function DocumentActions({
             <button
               key={a}
               onClick={() => choose(a)}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium ${open === a ? "ring-2 ring-brand-500 ring-offset-1" : ""} ${CONFIG[a].style}`}
+              className={`rounded-full px-4 py-1.5 text-sm font-medium ${open === a ? "ring-2 ring-brand-500 ring-offset-1" : ""} ${CONFIG[a].style}`}
             >
-              {CONFIG[a].label}
+              {configFor(a, invoice, exception).label}
             </button>
           ))}
       </div>
@@ -249,11 +264,11 @@ export default function DocumentActions({
             <button
               onClick={run}
               disabled={submitting}
-              className={`rounded-md px-4 py-2 text-sm font-medium disabled:opacity-60 ${cfg.style}`}
+              className={`rounded-full px-4 py-2 text-sm font-medium disabled:opacity-60 ${cfg.style}`}
             >
               {submitting ? "A registar..." : cfg.button}
             </button>
-            <button onClick={() => setOpen(null)} className="rounded-md border px-4 py-2 text-sm text-gray-600 hover:bg-gray-50">
+            <button onClick={() => setOpen(null)} className="rounded-full border px-4 py-2 text-sm text-gray-600 hover:bg-gray-50">
               Cancelar
             </button>
           </div>

@@ -45,19 +45,46 @@ documento. Os códigos das unidades estão em `src/lib/orgChart.ts`.
    documento.
 5. O Diretor **conclui** a entrada.
 
-**Faturas com contrato** (menu "Contratos", só ADMIN): cada contrato tem um
-**gestor** que valida as faturas desse fornecedor. Ao registar uma fatura
-escolhendo o contrato, salta o Diretor e vai **diretamente para o gestor**:
+**Faturas com contrato** (menu "Contratos"): cada contrato tem um **gestor**
+que valida as faturas desse fornecedor. Ao registar uma fatura escolhendo o
+contrato, salta o Diretor e vai **diretamente para o gestor**.
 
-1. O gestor confirma as **linhas da fatura** (recurso, horas, rate, valor) -
-   vêm pré-preenchidas pela leitura automática do ficheiro, se
-   `ANTHROPIC_API_KEY` estiver configurada (ver `.env.example`); sem isso,
-   preenche à mão. Pode sempre editar antes de decidir.
-2. Depois: **aprova** (fecha o processo), **recusa**, ou **envia para
-   parecer final do dirigente** (ex: valor elevado ou caso de dúvida) - aí
-   o Diretor é que aprova ou recusa.
-3. Se a fatura foi enviada ao gestor errado, **devolve** - volta a quem a
+Uma vez por contrato (back office):
+
+1. Um ADMIN **cria o contrato** e escolhe o gestor. Só o ADMIN muda o
+   gestor, o estado ativo/inativo e o limite de meses (36 por omissão).
+2. O gestor **preenche o contrato**: NIF do fornecedor, valor contratado sem
+   IVA, o que já foi faturado antes de usar a aplicação, datas de início e
+   fim, e os **recursos com o rate acordado** (e horas previstas, opcional).
+   As alterações ficam no histórico do contrato.
+
+Por cada fatura:
+
+1. O gestor confirma os **dados da fatura** (nº, NIF, período, horas, rates,
+   IVA e total) e liga cada linha a um recurso do contrato. Vêm
+   pré-preenchidos pela leitura automática do ficheiro, se
+   `ANTHROPIC_API_KEY` estiver configurada; sem isso, preenche à mão. A
+   leitura automática nunca conta como confirmação.
+2. A aplicação avalia as **regras** (`src/lib/contractRules.ts`):
+   - impedem a aprovação pelo gestor: contrato inativo ou sem valor/data de
+     início, falta de saldo, serviços fora da vigência ou para lá dos 36
+     meses, NIF de outro fornecedor, nº de fatura repetido, recurso fora do
+     contrato, rate acima do acordado, horas previstas ultrapassadas, e
+     contas que não batem certo (horas × rate, ou sem IVA + IVA = total);
+   - só avisam: saldo abaixo de 10%, a menos de 3 meses do limite, período
+     sobreposto a outra fatura, rate abaixo do acordado, linhas sem horas e
+     dados em falta (NIF, nº, período).
+3. O gestor **aprova** (fecha o processo), **recusa** com motivo, ou **envia
+   para parecer final do dirigente**. O dirigente pode aprovar com regras por
+   cumprir, mas tem de escrever a justificação. O resultado das regras fica
+   guardado com a decisão.
+4. Se a fatura foi enviada ao gestor errado, **devolve** - volta a quem a
    registou, que **reenvia** escolhendo o contrato certo.
+
+O menu "Contratos" mostra a **execução**: valor executado, por decidir e
+saldo, tempo decorrido, valor por mês, horas por recurso e alertas. Os
+gestores veem os seus contratos; ADMIN e dirigentes veem todos. O contrato
+consome o valor **sem IVA** das faturas aprovadas.
 
 **Informações e ofícios** (botões "+ Informação" e "+ Ofício"):
 

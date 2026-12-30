@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -35,6 +35,10 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json(documents);
 }
+
+// A leitura automática da fatura corre depois da resposta (after) e conta
+// para o tempo desta função.
+export const maxDuration = 60;
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20MB
 
@@ -113,8 +117,12 @@ export async function POST(req: NextRequest) {
       select: { id: true },
     });
 
+    // Não bloqueia a resposta: a leitura do ficheiro pode demorar mais do
+    // que o limite de uma função serverless, e o registo da entrada já
+    // está feito - a leitura só preenche as linhas a seguir.
     if (contract && files.length > 0) {
-      await extractInvoiceData(created.id, session.user.id, files[0]);
+      const file = files[0];
+      after(() => extractInvoiceData(created.id, session.user.id, file));
     }
   } else if (kind === DocumentType.INFORMACAO || kind === DocumentType.OFICIO) {
     const schema = kind === DocumentType.INFORMACAO ? informacaoSchema : oficioSchema;

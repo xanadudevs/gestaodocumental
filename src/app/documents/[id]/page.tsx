@@ -25,6 +25,8 @@ import {
 import { hasTemplate } from "@/lib/docx";
 import { getPeople } from "@/lib/people";
 import { configuredCoordinator } from "@/lib/orgChart";
+import { canEditContract, canViewContract, loadRuleContract, toRuleInvoice } from "@/lib/contracts";
+import { type RuleResult, evaluateInvoice, formatEuro } from "@/lib/contractRules";
 
 // Ações cujo texto é mostrado com destaque no circuito.
 const TEXT_ACTIONS = new Set<string>([
@@ -37,6 +39,7 @@ const TEXT_ACTIONS = new Set<string>([
   AuditAction.CLOSED,
   AuditAction.SENT,
   AuditAction.ESCALATED,
+  AuditAction.EXTRACTED,
 ]);
 
 function Section({ title, text }: { title: string; text: unknown }) {
@@ -63,7 +66,7 @@ export default async function DocumentDetailPage({ params }: { params: Promise<{
     where: { id },
     include: {
       unit: { select: { name: true } },
-      contract: { select: { id: true, name: true, reference: true } },
+      contract: { select: { id: true, name: true, reference: true, managerId: true } },
       invoiceLines: { orderBy: { order: "asc" } },
       uploadedBy: { select: { id: true, name: true, email: true, level: true, unit: { select: { name: true } } } },
       holder: { select: { id: true, name: true, email: true, level: true, unit: { select: { name: true } } } },
@@ -90,6 +93,17 @@ export default async function DocumentDetailPage({ params }: { params: Promise<{
   const legacy = isLegacy(document);
   const outgoing = isOutgoing(document);
   const invoice = isContractInvoice(document);
+  // Rates e saldo do contrato: só para quem o pode ver, ou tem a fatura.
+  const showRules =
+    invoice && document.contract !== null && (canViewContract(me, document.contract) || document.holderId === me.id);
+  const ruleContract = showRules ? await loadRuleContract(prisma, document.contract!.id, document.id) : null;
+  const ruleInvoice = toRuleInvoice(document);
+  const isDecided = document.status === DocumentStatus.APPROVED || document.status === DocumentStatus.REJECTED;
+  const decidedRules = isDecided ? (document.ruleResults as RuleResult[] | null) : null;
+  const blocked =
+    ruleContract !== null &&
+    document.status === DocumentStatus.PENDING_OPINION &&
+    evaluateInvoice(ruleContract, ruleInvoice).some((r) => r.status === "block");
   const actions = availableActions(document, me);
   const people = actions.length > 0 ? (await getPeople()).filter((p) => p.id !== me.id) : [];
   const contracts = actions.includes(DocumentActionType.REASSIGN)
@@ -151,7 +165,7 @@ export default async function DocumentDetailPage({ params }: { params: Promise<{
         ][])
       : []),
     ...(document.invoiceTotal !== null
-      ? ([["Valor da fatura", `${document.invoiceTotal.toLocaleString("pt-PT", { minimumFractionDigits: 2 })} €`]] as [
+      ? ([["Valor da fatura", formatEuro(document.invoiceTotal)]] as [
           string,
           React.ReactNode,
         ][])
@@ -174,6 +188,18 @@ export default async function DocumentDetailPage({ params }: { params: Promise<{
         ]
       : []),
   ];
+
+  const actionsPanel = (
+    <DocumentActions
+      documentId={document.id}
+      actions={actions}
+      people={people}
+      contracts={contracts}
+      defaults={defaults}
+      invoice={invoice}
+      exception={blocked}
+    />
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -223,34 +249,32 @@ export default async function DocumentDetailPage({ params }: { params: Promise<{
         </div>
       </div>
 
-      {!legacy && (
-        <DocumentActions
-          documentId={document.id}
-          actions={actions}
-          people={people}
-          contracts={contracts}
-          defaults={defaults}
-        />
-      )}
+      {!legacy && !invoice && actionsPanel}
       {legacy && document.status === "PENDING" && canDecideLegacy && <DecisionForm documentId={document.id} />}
       {legacy && (document.status === "DRAFT" || document.status === "REJECTED") && isOwner && (
         <SubmitForm documentId={document.id} approvers={legacyApprovers} />
       )}
 
       {invoice && (
-        <InvoiceValidation
-          documentId={document.id}
-          initialLines={document.invoiceLines.map((l) => ({
-            id: l.id,
-            resource: l.resource ?? "",
-            description: l.description ?? "",
-            hours: l.hours !== null ? String(l.hours) : "",
-            rate: l.rate !== null ? String(l.rate) : "",
-            amount: l.amount !== null ? String(l.amount) : "",
-          }))}
-          initialTotal={document.invoiceTotal !== null ? String(document.invoiceTotal) : ""}
-          editable={document.status === DocumentStatus.PENDING_VALIDATION && (document.holderId === me.id || me.role === Role.ADMIN)}
-        />
+        <>
+          <InvoiceValidation
+            key={`${document.contractId}-${document.validatedAt?.getTime()}-${document.invoiceLines.length}`}
+            documentId={document.id}
+            contractId={document.contract!.id}
+            contract={ruleContract}
+            initial={{
+              ...ruleInvoice,
+              lines: ruleInvoice.lines.map((l, i) => ({ ...l, description: document.invoiceLines[i].description })),
+            }}
+            editable={
+              document.status === DocumentStatus.PENDING_VALIDATION && (document.holderId === me.id || me.role === Role.ADMIN)
+            }
+            confirmed={document.validatedAt !== null}
+            decided={showRules ? decidedRules : null}
+            canEditSetup={canEditContract(me, document.contract!)}
+          />
+          {actionsPanel}
+        </>
       )}
 
       {outgoing && (

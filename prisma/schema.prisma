@@ -40,7 +40,8 @@ model User {
   comments          Comment[]
   auditLogs         AuditLog[]
 
-  contractsManaged Contract[] @relation("ContractManager")
+  contractsManaged Contract[]      @relation("ContractManager")
+  contractEvents   ContractEvent[]
 
   licenseRequestsMade     LicenseRequest[] @relation("LicenseRequestedBy")
   licenseRequestsToDecide LicenseRequest[] @relation("LicenseCoordinator")
@@ -75,12 +76,59 @@ model Contract {
   active    Boolean  @default(true)
   createdAt DateTime @default(now())
 
+  // Dados preenchidos pelo gestor (back office), usados nas regras de
+  // validação das faturas - ver src/lib/contractRules.ts. Os valores são
+  // sempre SEM IVA, em euros; as datas são só dia (meia-noite UTC).
+  supplierNif   String?
+  value         Float? // valor total contratado
+  priorExecuted Float     @default(0) // já faturado antes de usar esta aplicação
+  startDate     DateTime?
+  endDate       DateTime?
+  maxMonths     Int       @default(36) // limite de execução (só ADMIN altera)
+  vatRate       Float     @default(23) // % de IVA habitual, só para sugerir
+
   manager   User   @relation("ContractManager", fields: [managerId], references: [id])
   managerId String
 
-  invoices Document[] @relation("DocumentContract")
+  invoices  Document[]         @relation("DocumentContract")
+  resources ContractResource[]
+  events    ContractEvent[]
 
   @@index([managerId])
+}
+
+// Recurso (pessoa ou perfil) previsto no contrato, com o rate acordado.
+model ContractResource {
+  id        String   @id @default(cuid())
+  name      String // pessoa ou perfil, como aparece na fatura
+  profile   String? // ex: Consultor sénior
+  rate      Float // €/hora acordado, sem IVA
+  maxHours  Float? // máximo de horas no contrato, opcional
+  active    Boolean  @default(true)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  contract   Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  contractId String
+
+  invoiceLines InvoiceLine[]
+
+  @@index([contractId])
+}
+
+// Histórico de alterações ao contrato (valores, prazos, rates, gestor).
+model ContractEvent {
+  id        String   @id @default(cuid())
+  detail    String
+  createdAt DateTime @default(now())
+
+  contract   Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  contractId String
+
+  actor   User   @relation(fields: [actorId], references: [id])
+  actorId String
+
+  @@index([contractId])
 }
 
 model Document {
@@ -118,9 +166,20 @@ model Document {
   // contrato, sem passar pelo Diretor (ver src/lib/documents.ts).
   contract      Contract? @relation("DocumentContract", fields: [contractId], references: [id])
   contractId    String?
-  // Valor final da fatura, confirmado pelo gestor (pode vir de leitura
-  // automática do ficheiro - ver src/lib/invoiceExtract.ts - e ser editado).
-  invoiceTotal  Float?
+  // Dados da fatura, confirmados pelo gestor (podem vir da leitura
+  // automática do ficheiro - ver src/lib/invoiceExtract.ts). O nº da
+  // fatura é a externalRef. O contrato consome o valor SEM IVA (invoiceNet).
+  invoiceNet    Float? // sem IVA
+  invoiceVat    Float?
+  invoiceTotal  Float? // com IVA, o valor final da fatura
+  invoiceNif    String? // NIF do fornecedor, na fatura
+  invoiceDate   DateTime?
+  periodStart   DateTime? // período a que os serviços dizem respeito
+  periodEnd     DateTime?
+  // Quando o gestor confirmou os dados (a leitura automática não conta)
+  validatedAt   DateTime?
+  // Resultado das regras no momento da decisão (RuleResult[])
+  ruleResults   Json?
 
   // Campos do formulário (informação/ofício), usados para gerar o Word
   formData Json?
@@ -177,7 +236,12 @@ model InvoiceLine {
   document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
   documentId String
 
+  // Recurso do contrato a que a linha corresponde
+  contractResource   ContractResource? @relation(fields: [contractResourceId], references: [id], onDelete: SetNull)
+  contractResourceId String?
+
   @@index([documentId])
+  @@index([contractResourceId])
 }
 
 model DocumentAttachment {
