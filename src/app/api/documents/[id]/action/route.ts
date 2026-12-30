@@ -4,6 +4,8 @@ import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AuditAction, DocumentStatus } from "@/lib/enums";
+import { loadRuleContract, toRuleInvoice } from "@/lib/contracts";
+import { type RuleResult, evaluateInvoice, isBlocked, matchResource } from "@/lib/contractRules";
 import { DocumentActionType, availableActions, findDirector, isContractInvoice } from "@/lib/documents";
 
 const schema = z.object({
@@ -42,17 +44,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   }
 
   // Fatura: aprovar, recusar ou escalar são decisões que só fazem sentido
-  // depois de confirmadas as linhas/total ("valida horas vs rates e valor
-  // final") - "devolver" (gestor errado) fica de fora, é um passo anterior
-  // a sequer validar.
-  if (
+  // depois de o gestor confirmar os dados ("valida horas vs rates e valor
+  // final"); a leitura automática não conta como confirmação. "Devolver"
+  // (gestor errado) fica de fora, é um passo anterior a sequer validar.
+  const deciding =
     isContractInvoice(doc) &&
-    doc.invoiceTotal === null &&
     (action === DocumentActionType.APPROVE ||
       action === DocumentActionType.REJECT ||
-      action === DocumentActionType.ESCALATE)
-  ) {
-    return NextResponse.json({ error: "Confirma as linhas da fatura (ou o total) antes de decidir" }, { status: 400 });
+      action === DocumentActionType.ESCALATE);
+  if (deciding && doc.status === DocumentStatus.PENDING_VALIDATION && !doc.validatedAt) {
+    return NextResponse.json({ error: "Confirma e guarda os dados da fatura antes de decidir" }, { status: 400 });
   }
 
   let data: Record<string, unknown> = {};
@@ -120,7 +121,13 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       if (!contractId) return NextResponse.json({ error: "Escolhe o contrato correto" }, { status: 400 });
       const contract = await prisma.contract.findFirst({ where: { id: contractId, active: true } });
       if (!contract) return NextResponse.json({ error: "Contrato inválido" }, { status: 400 });
-      data = { status: DocumentStatus.PENDING_VALIDATION, holderId: contract.managerId, contractId: contract.id };
+      // O novo gestor volta a confirmar, com os recursos do contrato dele.
+      data = {
+        status: DocumentStatus.PENDING_VALIDATION,
+        holderId: contract.managerId,
+        contractId: contract.id,
+        validatedAt: null,
+      };
       log = { action: AuditAction.FORWARDED, targetId: contract.managerId };
       break;
     }
@@ -139,17 +146,58 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       break;
   }
 
-  // Só avança se o documento não mudou entretanto (duas pessoas ao mesmo tempo).
-  const { count } = await prisma.document.updateMany({
-    where: { id, status: doc.status, holderId: doc.holderId },
-    data,
+  const error = await prisma.$transaction(async (tx) => {
+    if (deciding) {
+      // Bloqueia o contrato até ao fim: duas aprovações ao mesmo tempo não
+      // podem gastar o mesmo saldo.
+      await tx.$queryRaw`SELECT id FROM "Contract" WHERE id = ${doc.contractId} FOR UPDATE`;
+      const [contract, invoice] = await Promise.all([
+        loadRuleContract(tx, doc.contractId!, id),
+        tx.document.findUniqueOrThrow({ where: { id }, include: { invoiceLines: true } }),
+      ]);
+      const results: RuleResult[] = contract ? evaluateInvoice(contract, toRuleInvoice(invoice)) : [];
+      if (action === DocumentActionType.APPROVE && isBlocked(results)) {
+        const failed = results.filter((r) => r.status === "block").map((r) => `${r.label}: ${r.detail}`);
+        if (doc.status === DocumentStatus.PENDING_VALIDATION) {
+          return { status: 400, error: `Não podes aprovar. ${failed.join(" ")}` };
+        }
+        // O dirigente pode autorizar a exceção, mas tem de a justificar.
+        if (!text) return { status: 400, error: "Há regras por cumprir: escreve a justificação para aprovar na mesma" };
+      }
+      data.ruleResults = results;
+    }
+
+    // Só avança se o documento não mudou entretanto (duas pessoas ao mesmo tempo).
+    const { count } = await tx.document.updateMany({
+      where: {
+        id,
+        status: doc.status,
+        holderId: doc.holderId,
+        ...(deciding ? { validatedAt: doc.validatedAt } : {}),
+      },
+      data,
+    });
+    if (count === 0) return { status: 409, error: "O documento mudou entretanto, atualiza a página" };
+
+    if (action === DocumentActionType.REASSIGN) {
+      const [lines, resources] = await Promise.all([
+        tx.invoiceLine.findMany({ where: { documentId: id } }),
+        tx.contractResource.findMany({ where: { contractId, active: true } }),
+      ]);
+      for (const l of lines) {
+        await tx.invoiceLine.update({
+          where: { id: l.id },
+          data: { contractResourceId: matchResource(resources, l.resource)?.id ?? null },
+        });
+      }
+    }
+
+    await tx.auditLog.create({
+      data: { documentId: id, actorId: me.id, action: log.action, targetId: log.targetId ?? null, meta: text },
+    });
+    return null;
   });
-  if (count === 0) {
-    return NextResponse.json({ error: "O documento mudou entretanto, atualiza a página" }, { status: 409 });
-  }
-  await prisma.auditLog.create({
-    data: { documentId: id, actorId: me.id, action: log.action, targetId: log.targetId ?? null, meta: text },
-  });
+  if (error) return NextResponse.json({ error: error.error }, { status: error.status });
 
   return NextResponse.json({ ok: true });
 }

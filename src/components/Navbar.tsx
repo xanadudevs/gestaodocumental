@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { canManageContracts, canManageLicenses, canManageUsers } from "@/lib/permissions";
+import { canManageLicenses, canManageUsers } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { DocumentStatus, LicenseStatus } from "@/lib/enums";
+import { isDirector } from "@/lib/documents";
 import { ROLE_LABELS } from "@/lib/labels";
 import SignOutButton from "@/components/SignOutButton";
 
@@ -27,6 +28,13 @@ export default async function Navbar() {
       ],
     },
   });
+
+  // Contratos: ADMIN e dirigentes veem todos; os gestores, os seus.
+  const me = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { id: true, role: true, level: true, _count: { select: { contractsManaged: true } } },
+  });
+  const seesContracts = me !== null && (isDirector(me) || me._count.contractsManaged > 0);
 
   // Sistemas que não estão OK (em baixo ou degradados): o que interessa
   // ver à primeira vista numa crise.
@@ -88,8 +96,8 @@ export default async function Navbar() {
                 </span>
               )}
             </Link>
-            {canManageContracts(session.user.role) && (
-              <Link href="/admin/contracts" className="rounded-full px-3 py-1.5 hover:bg-brand-50 hover:text-brand-700">
+            {seesContracts && (
+              <Link href="/contratos" className="rounded-full px-3 py-1.5 hover:bg-brand-50 hover:text-brand-700">
                 Contratos
               </Link>
             )}

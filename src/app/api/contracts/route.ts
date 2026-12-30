@@ -17,7 +17,14 @@ export async function GET() {
   if (!session) return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
 
   const contracts = await prisma.contract.findMany({
-    include: { manager: { select: { id: true, name: true, email: true } }, _count: { select: { invoices: true } } },
+    // Sem valores nem rates: qualquer utilizador pode pedir esta lista.
+    select: {
+      id: true,
+      name: true,
+      reference: true,
+      active: true,
+      manager: { select: { id: true, name: true, email: true } },
+    },
     orderBy: { name: "asc" },
   });
   return NextResponse.json(contracts);

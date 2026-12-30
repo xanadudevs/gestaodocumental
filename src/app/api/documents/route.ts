@@ -36,6 +36,10 @@ export async function GET(req: NextRequest) {
   return NextResponse.json(documents);
 }
 
+// A leitura automática da fatura corre depois da resposta (after) e conta
+// para o tempo desta função.
+export const maxDuration = 60;
+
 const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20MB
 
 function readFiles(formData: FormData) {
