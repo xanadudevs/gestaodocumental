@@ -37,6 +37,7 @@ const TEXT_ACTIONS = new Set<string>([
   AuditAction.CLOSED,
   AuditAction.SENT,
   AuditAction.ESCALATED,
+  AuditAction.EXTRACTED,
 ]);
 
 function Section({ title, text }: { title: string; text: unknown }) {

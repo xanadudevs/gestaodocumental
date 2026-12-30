@@ -9,15 +9,19 @@ import { isContractInvoice } from "@/lib/documents";
 const lineSchema = z.object({
   resource: z.string().trim().max(200).optional(),
   description: z.string().trim().max(500).optional(),
-  hours: z.number().finite().optional(),
-  rate: z.number().finite().optional(),
-  amount: z.number().finite().optional(),
+  hours: z.number().finite().min(0).optional(),
+  rate: z.number().finite().min(0).optional(),
+  amount: z.number().finite().min(0).optional(),
 });
 
 const schema = z.object({
   lines: z.array(lineSchema).max(200),
-  total: z.number().finite().optional(),
+  total: z.number().finite().min(0).optional(),
 });
+
+function round2(n: number) {
+  return Math.round(n * 100) / 100;
+}
 
 // O gestor do contrato (ou ADMIN) edita as linhas da fatura (horas, rate,
 // valor) e o total, enquanto está com ele para validar.
@@ -42,12 +46,25 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   }
   const { lines, total } = parsed.data;
 
+  // Preenche o valor em falta a partir de horas x rate (a própria
+  // validação de "horas vs rate" que o gestor faz), e o total é sempre a
+  // soma das linhas quando há valores - nunca um número à parte que possa
+  // não bater certo com elas. Só se não houver nenhum valor por linha é
+  // que se aceita o total indicado (ex: fatura só com valor global).
+  const resolvedLines = lines.map((l) => ({
+    ...l,
+    amount: l.amount ?? (l.hours !== undefined && l.rate !== undefined ? round2(l.hours * l.rate) : l.amount),
+  }));
+  const linesSum = resolvedLines.reduce((acc, l) => acc + (l.amount ?? 0), 0);
+  const hasLineAmounts = resolvedLines.some((l) => l.amount !== undefined);
+  const resolvedTotal = hasLineAmounts ? round2(linesSum) : (total ?? null);
+
   await prisma.$transaction([
     prisma.invoiceLine.deleteMany({ where: { documentId: id } }),
-    ...(lines.length > 0
+    ...(resolvedLines.length > 0
       ? [
           prisma.invoiceLine.createMany({
-            data: lines.map((l, i) => ({
+            data: resolvedLines.map((l, i) => ({
               documentId: id,
               resource: l.resource || null,
               description: l.description || null,
@@ -59,8 +76,8 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
           }),
         ]
       : []),
-    prisma.document.update({ where: { id }, data: { invoiceTotal: total ?? null } }),
+    prisma.document.update({ where: { id }, data: { invoiceTotal: resolvedTotal } }),
   ]);
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, total: resolvedTotal });
 }

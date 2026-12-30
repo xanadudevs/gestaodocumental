@@ -60,7 +60,7 @@ export async function extractInvoiceData(documentId: string, actorId: string, fi
     const client = new Anthropic({ apiKey });
 
     const response = await client.messages.create({
-      model: "claude-sonnet-5",
+      model: "claude-sonnet-5-6",
       max_tokens: 2048,
       messages: [
         {
@@ -100,13 +100,14 @@ export async function extractInvoiceData(documentId: string, actorId: string, fi
       await prisma.document.update({ where: { id: documentId }, data: { invoiceTotal: total } });
     }
 
+    const linesSum = rawLines.reduce((acc, l) => acc + (asNumber(l.amount) ?? 0), 0);
+    const mismatch = total !== null && linesSum > 0 && Math.abs(linesSum - total) > 0.01;
+    const meta = mismatch
+      ? `${rawLines.length} linha(s) lida(s) automaticamente do ficheiro - atenção: a soma das linhas (${linesSum.toFixed(2)} €) não bate certo com o total lido (${total!.toFixed(2)} €), confirma antes de validar`
+      : `${rawLines.length} linha(s) lida(s) automaticamente do ficheiro`;
+
     await prisma.auditLog.create({
-      data: {
-        documentId,
-        actorId,
-        action: AuditAction.EXTRACTED,
-        meta: `${rawLines.length} linha(s) lida(s) automaticamente do ficheiro`,
-      },
+      data: { documentId, actorId, action: AuditAction.EXTRACTED, meta },
     });
   } catch (err) {
     console.error("Falha na leitura automática da fatura:", err);

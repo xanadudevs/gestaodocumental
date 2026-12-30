@@ -41,6 +41,20 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     return user && user.id !== me!.id ? user : null;
   }
 
+  // Fatura: aprovar, recusar ou escalar são decisões que só fazem sentido
+  // depois de confirmadas as linhas/total ("valida horas vs rates e valor
+  // final") - "devolver" (gestor errado) fica de fora, é um passo anterior
+  // a sequer validar.
+  if (
+    isContractInvoice(doc) &&
+    doc.invoiceTotal === null &&
+    (action === DocumentActionType.APPROVE ||
+      action === DocumentActionType.REJECT ||
+      action === DocumentActionType.ESCALATE)
+  ) {
+    return NextResponse.json({ error: "Confirma as linhas da fatura (ou o total) antes de decidir" }, { status: 400 });
+  }
+
   let data: Record<string, unknown> = {};
   let log: { action: string; targetId?: string | null } = { action: "" };
 
@@ -91,6 +105,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       }
       break;
     case DocumentActionType.REJECT:
+      if (!text) return NextResponse.json({ error: "Escreve o motivo da recusa" }, { status: 400 });
       data = { status: DocumentStatus.REJECTED, decidedAt: new Date(), decisionReason: text, holderId: null };
       log = { action: AuditAction.REJECTED };
       break;

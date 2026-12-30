@@ -195,6 +195,12 @@ export default function InvoiceValidation({
           </>
         )}
       </div>
+      {editable && (
+        <p className="mt-2 text-xs text-gray-500">
+          Se preencheres o valor de pelo menos uma linha, o total guardado é sempre a soma das linhas (ignora o que
+          escreveres aqui). Preenche só horas e rate numa linha para calcular o valor automaticamente.
+        </p>
+      )}
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
     </div>
   );
