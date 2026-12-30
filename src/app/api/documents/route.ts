@@ -39,7 +39,6 @@ export async function POST(req: NextRequest) {
   const file = formData.get("file");
   const title = formData.get("title");
   const description = formData.get("description");
-  const type = formData.get("type");
   const approverId = formData.get("approverId");
 
   if (!(file instanceof File) || file.size === 0) {
@@ -64,9 +63,8 @@ export async function POST(req: NextRequest) {
 
   const saved = await saveUploadedFile(file);
 
-  const docType = Object.values(DocumentType).includes(type as DocumentType)
-    ? (type as DocumentType)
-    : DocumentType.OTHER;
+  // A app está restrita a faturas: ignora o "type" vindo do cliente.
+  const docType = DocumentType.INVOICE;
 
   const document = await prisma.document.create({
     data: {

@@ -4,8 +4,8 @@ import { Providers } from "./providers";
 import Navbar from "@/components/Navbar";
 
 export const metadata: Metadata = {
-  title: "Gestão Documental",
-  description: "Gestão documental com fluxo de aprovação, rejeição e comentários",
+  title: "Validação de Faturas",
+  description: "Carregamento e aprovação de faturas, com comentários e histórico",
 };
 
 // Toda a app depende de sessão de utilizador (NextAuth/Prisma), por isso

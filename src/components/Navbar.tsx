@@ -13,14 +13,14 @@ export default async function Navbar() {
       <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
         <div className="flex items-center gap-6">
           <Link href="/dashboard" className="text-lg font-semibold text-brand-700">
-            Gestão Documental
+            Validação de Faturas
           </Link>
           <nav className="flex gap-4 text-sm text-gray-600">
             <Link href="/dashboard" className="hover:text-brand-600">
-              Documentos
+              Faturas
             </Link>
             <Link href="/documents/new" className="hover:text-brand-600">
-              Novo documento
+              Nova fatura
             </Link>
             {canManageUsers(session.user.role) && (
               <Link href="/admin/users" className="hover:text-brand-600">

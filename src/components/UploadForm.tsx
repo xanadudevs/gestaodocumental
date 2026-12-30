@@ -27,7 +27,7 @@ export default function UploadForm({ approvers }: { approvers: Approver[] }) {
     try {
       const res = await fetch("/api/documents", { method: "POST", body: formData });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Erro ao carregar documento");
+      if (!res.ok) throw new Error(data.error ?? "Erro ao carregar fatura");
       router.push(`/documents/${data.id}`);
       router.refresh();
     } catch (err) {
@@ -48,15 +48,7 @@ export default function UploadForm({ approvers }: { approvers: Approver[] }) {
         />
       </div>
 
-      <div>
-        <label className="mb-1 block text-sm font-medium">Tipo</label>
-        <select name="type" className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm">
-          <option value="INVOICE">Fatura</option>
-          <option value="EMAIL">Email</option>
-          <option value="CONTRACT">Contrato</option>
-          <option value="OTHER">Outro</option>
-        </select>
-      </div>
+      <input type="hidden" name="type" value="INVOICE" />
 
       <div>
         <label className="mb-1 block text-sm font-medium">Descrição (opcional)</label>
@@ -68,7 +60,7 @@ export default function UploadForm({ approvers }: { approvers: Approver[] }) {
       </div>
 
       <div>
-        <label className="mb-1 block text-sm font-medium">Ficheiro</label>
+        <label className="mb-1 block text-sm font-medium">Ficheiro da fatura</label>
         <input
           type="file"
           name="file"
@@ -100,7 +92,7 @@ export default function UploadForm({ approvers }: { approvers: Approver[] }) {
         disabled={submitting}
         className="rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
       >
-        {submitting ? "A carregar..." : "Carregar documento"}
+        {submitting ? "A carregar..." : "Carregar fatura"}
       </button>
     </form>
   );

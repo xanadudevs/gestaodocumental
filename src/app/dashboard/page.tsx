@@ -4,7 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import DocumentStatusBadge from "@/components/DocumentStatusBadge";
-import { DOCUMENT_TYPE_LABELS, formatDate } from "@/lib/labels";
+import { formatDate } from "@/lib/labels";
 import { canApprove } from "@/lib/permissions";
 
 type SearchParams = { scope?: string; status?: string };
@@ -61,12 +61,12 @@ export default async function DashboardPage({
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Documentos</h1>
+        <h1 className="text-xl font-semibold">Faturas</h1>
         <Link
           href="/documents/new"
           className="rounded-md bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
         >
-          + Novo documento
+          + Nova fatura
         </Link>
       </div>
 
@@ -100,7 +100,7 @@ export default async function DashboardPage({
 
       {documents.length === 0 ? (
         <p className="rounded-md border border-dashed p-8 text-center text-sm text-gray-500">
-          Nenhum documento encontrado.
+          Nenhuma fatura encontrada.
         </p>
       ) : (
         <ul className="divide-y rounded-md border bg-white">
@@ -108,12 +108,7 @@ export default async function DashboardPage({
             <li key={doc.id}>
               <Link href={`/documents/${doc.id}`} className="flex items-center justify-between gap-4 px-4 py-3 hover:bg-gray-50">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="truncate font-medium">{doc.title}</span>
-                    <span className="shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-500">
-                      {DOCUMENT_TYPE_LABELS[doc.type] ?? doc.type}
-                    </span>
-                  </div>
+                  <span className="truncate font-medium">{doc.title}</span>
                   <p className="mt-0.5 truncate text-xs text-gray-500">
                     Por {doc.uploadedBy.name ?? doc.uploadedBy.email} · {formatDate(doc.createdAt)}
                     {doc.approver && <> · Aprovador: {doc.approver.name ?? doc.approver.email}</>}

@@ -16,7 +16,7 @@ export default async function NewDocumentPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-xl font-semibold">Novo documento</h1>
+      <h1 className="mb-4 text-xl font-semibold">Nova fatura</h1>
       <UploadForm approvers={approvers} />
     </div>
   );
