@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { canManageContracts } from "@/lib/permissions";
 import { isDirector } from "@/lib/documents";
 import { getPeople } from "@/lib/people";
+import { monthlyUsage } from "@/lib/aiBudget";
 import { contractMetrics, metricsInclude } from "@/lib/contractMetrics";
 import { formatDay, formatEuro, round2 } from "@/lib/contractRules";
 import CreateContractForm from "@/components/CreateContractForm";
@@ -23,13 +24,15 @@ export default async function ContractsPage() {
 
   const today = new Date().toISOString().slice(0, 10);
   const all = isDirector(me);
-  const [rows, people] = await Promise.all([
+  const canManage = canManageContracts(session.user.role);
+  const [rows, people, usage] = await Promise.all([
     prisma.contract.findMany({
       where: all ? {} : { managerId: me.id },
       include: { ...metricsInclude, manager: { select: { name: true, email: true } } },
       orderBy: [{ active: "desc" }, { name: "asc" }],
     }),
-    canManageContracts(session.user.role) ? getPeople() : [],
+    canManage ? getPeople() : [],
+    canManage && process.env.ANTHROPIC_API_KEY ? monthlyUsage() : null,
   ]);
   if (!all && rows.length === 0) redirect("/dashboard");
 
@@ -48,7 +51,7 @@ export default async function ContractsPage() {
         </p>
       </div>
 
-      {canManageContracts(session.user.role) && <CreateContractForm people={people} />}
+      {canManage && <CreateContractForm people={people} />}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatTile
@@ -112,6 +115,20 @@ export default async function ContractsPage() {
           </tbody>
         </table>
       </div>
+
+      {usage && (
+        <div className="max-w-md">
+          <Meter
+            label="Leitura automática de faturas este mês"
+            value={usage.limit > 0 ? usage.used / usage.limit : null}
+            detail={
+              usage.limit > 0
+                ? `${usage.used.toLocaleString("pt-PT")} de ${usage.limit.toLocaleString("pt-PT")} tokens. Ao chegar ao limite, os dados preenchem-se à mão.`
+                : "Desligada: o limite mensal está a zero."
+            }
+          />
+        </div>
+      )}
     </div>
   );
 }
