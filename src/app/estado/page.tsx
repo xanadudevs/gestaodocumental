@@ -72,7 +72,7 @@ export default async function StatusPage() {
       {events.length > 0 && (
         <section className="mt-6">
           <h2 className="mb-2 text-sm font-semibold text-gray-700">Últimas alterações</h2>
-          <ul className="divide-y rounded-md border bg-white text-sm">
+          <ul className="divide-y rounded-xl border border-surface-border bg-white shadow-card text-sm">
             {events.map((e) => (
               <li key={e.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
                 <span className="w-36 text-xs text-gray-400">{formatDate(e.createdAt)}</span>

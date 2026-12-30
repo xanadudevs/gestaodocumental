@@ -80,7 +80,7 @@ export default async function LicenseRequestPage({ params }: { params: Promise<{
         ← Licenças
       </Link>
 
-      <div className="rounded-md border bg-white p-5">
+      <div className="rounded-xl border border-surface-border bg-white shadow-card p-5">
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
             <h1 className="text-xl font-semibold">{request.beneficiaryName}</h1>
@@ -134,7 +134,7 @@ export default async function LicenseRequestPage({ params }: { params: Promise<{
         <LicenseActions requestId={request.id} canDecide={canDecide} canGrant={canGrant} canRevoke={canRevoke} />
       )}
 
-      <div className="rounded-md border bg-white p-5">
+      <div className="rounded-xl border border-surface-border bg-white shadow-card p-5">
         <h2 className="mb-3 text-sm font-semibold">Histórico</h2>
         <ul className="flex flex-col gap-2 text-sm text-gray-600">
           {request.events.map((e) => (

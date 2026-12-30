@@ -1,8 +1,16 @@
 import type { Metadata } from "next";
+import { Roboto } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 import Navbar from "@/components/Navbar";
 import NavbarGate from "@/components/NavbarGate";
+
+const roboto = Roboto({
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+  variable: "--font-roboto",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Gestão e Suporte DANAD",
@@ -17,8 +25,8 @@ export const dynamic = "force-dynamic";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt">
-      <body>
+    <html lang="pt" className={roboto.variable}>
+      <body className="bg-surface-sunken font-sans text-[#202124]">
         <Providers>
           <NavbarGate>
             <Navbar />

@@ -32,7 +32,7 @@ export default function CredentialsSignInForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex w-64 flex-col gap-2">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-2">
       <input
         type="text"
         placeholder="Utilizador ou email"
@@ -40,7 +40,7 @@ export default function CredentialsSignInForm() {
         onChange={(e) => setUsername(e.target.value)}
         autoComplete="username"
         required
-        className="rounded-md border border-gray-300 px-3 py-2 text-sm"
+        className="rounded-lg border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 text-sm"
       />
       <input
         type="password"
@@ -49,13 +49,13 @@ export default function CredentialsSignInForm() {
         onChange={(e) => setPassword(e.target.value)}
         autoComplete="current-password"
         required
-        className="rounded-md border border-gray-300 px-3 py-2 text-sm"
+        className="rounded-lg border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 text-sm"
       />
       {error && <p className="text-sm text-red-600">{error}</p>}
       <button
         type="submit"
         disabled={submitting}
-        className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+        className="rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-shadow hover:bg-brand-700 hover:shadow-md disabled:opacity-60"
       >
         {submitting ? "A entrar..." : "Entrar"}
       </button>

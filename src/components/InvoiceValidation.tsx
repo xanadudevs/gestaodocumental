@@ -81,7 +81,7 @@ export default function InvoiceValidation({
   const cell = "w-full rounded border border-gray-300 px-2 py-1 text-sm disabled:border-transparent disabled:bg-transparent disabled:px-0";
 
   return (
-    <div className="rounded-md border bg-white p-4">
+    <div className="rounded-xl border border-surface-border bg-white shadow-card p-4">
       <h2 className="mb-3 text-sm font-semibold">Linhas da fatura (horas, rate, valor)</h2>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
@@ -188,7 +188,7 @@ export default function InvoiceValidation({
               type="button"
               onClick={save}
               disabled={saving}
-              className="rounded-md bg-brand-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+              className="rounded-full bg-brand-600 shadow-sm transition-shadow hover:shadow-md px-4 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
             >
               {saving ? "A guardar..." : "Guardar linhas"}
             </button>

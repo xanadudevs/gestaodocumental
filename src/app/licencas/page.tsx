@@ -125,7 +125,7 @@ export default async function LicensesPage({ searchParams }: { searchParams: Pro
         <h1 className="text-xl font-semibold">Licenças</h1>
         <Link
           href="/licencas/nova"
-          className="rounded-md bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
+          className="rounded-full bg-brand-600 shadow-sm transition-shadow hover:shadow-md px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
         >
           + Pedir licença
         </Link>
@@ -142,7 +142,7 @@ export default async function LicensesPage({ searchParams }: { searchParams: Pro
                 <Link
                   key={`${d.id}:${p.key}`}
                   href={hrefFor({ direction: selected ? undefined : d.id })}
-                  className={`rounded-md border bg-white p-3 hover:border-brand-500 ${selected ? "border-brand-600 ring-1 ring-brand-600" : ""}`}
+                  className={`rounded-xl border border-surface-border bg-white shadow-card p-3 hover:border-brand-500 ${selected ? "border-brand-600 ring-1 ring-brand-600" : ""}`}
                 >
                   <p className="truncate text-xs text-gray-500" title={d.name}>
                     {d.name}
@@ -186,7 +186,7 @@ export default async function LicensesPage({ searchParams }: { searchParams: Pro
                 <Link
                   key={r.id}
                   href={hrefFor({ product: p.key })}
-                  className="rounded-md border bg-white p-3 hover:border-brand-500"
+                  className="rounded-xl border border-surface-border bg-white shadow-card p-3 hover:border-brand-500"
                 >
                   <p className="truncate text-xs text-gray-500" title={r.label}>
                     {r.label}

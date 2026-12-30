@@ -32,7 +32,7 @@ export default function AttachmentUpload({ documentId }: { documentId: string })
       <button
         type="submit"
         disabled={uploading}
-        className="rounded-md border border-brand-600 px-3 py-1 text-sm font-medium text-brand-700 hover:bg-brand-50 disabled:opacity-60"
+        className="rounded-full border border-brand-600 px-3 py-1 text-sm font-medium text-brand-700 hover:bg-brand-50 disabled:opacity-60"
       >
         {uploading ? "A anexar..." : "Anexar"}
       </button>

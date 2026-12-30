@@ -94,19 +94,19 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <div className="flex flex-wrap gap-2">
           <Link
             href="/documents/new/entrada"
-            className="rounded-md border border-brand-600 px-3 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50"
+            className="rounded-full border border-brand-600 px-3 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50"
           >
             + Registar entrada
           </Link>
           <Link
             href="/documents/new/informacao"
-            className="rounded-md bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
+            className="rounded-full bg-brand-600 shadow-sm transition-shadow hover:shadow-md px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
           >
             + Informação
           </Link>
           <Link
             href="/documents/new/oficio"
-            className="rounded-md bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
+            className="rounded-full bg-brand-600 shadow-sm transition-shadow hover:shadow-md px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
           >
             + Ofício
           </Link>
@@ -143,17 +143,17 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             name="q"
             defaultValue={q}
             placeholder="Procurar referência ou assunto"
-            className="w-64 rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+            className="w-64 rounded-full border border-gray-300 px-3 py-1.5 text-sm"
           />
         </form>
       </div>
 
       {documents.length === 0 ? (
-        <p className="rounded-md border border-dashed p-8 text-center text-sm text-gray-500">
+        <p className="rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center text-sm text-gray-500">
           {scope === "inbox" ? "Não tens documentos à tua espera." : "Nenhum documento encontrado."}
         </p>
       ) : (
-        <ul className="divide-y rounded-md border bg-white">
+        <ul className="divide-y rounded-xl border border-surface-border bg-white shadow-card">
           {documents.map((doc) => (
             <li key={doc.id}>
               <Link
@@ -166,7 +166,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                       <span className="shrink-0 font-mono text-xs text-gray-500">{doc.reference}</span>
                     )}
                     <span className="truncate font-medium">{doc.title}</span>
-                    <span className="shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-500">
+                    <span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500">
                       {DOCUMENT_TYPE_LABELS[doc.type] ?? doc.type}
                     </span>
                   </div>

@@ -5,7 +5,7 @@ import { useState } from "react";
 
 type EditableUser = { id: string; name: string | null; email: string | null; username: string | null };
 
-const inputClass = "w-full rounded-md border border-gray-300 px-3 py-2 text-sm";
+const inputClass = "w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 text-sm";
 
 export default function EditUserButton({ user }: { user: EditableUser }) {
   const router = useRouter();
@@ -88,7 +88,7 @@ export default function EditUserButton({ user }: { user: EditableUser }) {
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+                className="rounded-full bg-brand-600 shadow-sm transition-shadow hover:shadow-md px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
               >
                 {submitting ? "A guardar..." : "Guardar"}
               </button>

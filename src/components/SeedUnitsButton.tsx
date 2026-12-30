@@ -37,7 +37,7 @@ export default function SeedUnitsButton() {
       <button
         onClick={run}
         disabled={status === "loading"}
-        className="rounded-md bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+        className="rounded-full bg-brand-600 shadow-sm transition-shadow hover:shadow-md px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
       >
         {status === "loading" ? "A criar..." : "Criar / atualizar estrutura organizacional"}
       </button>

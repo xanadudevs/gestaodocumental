@@ -18,7 +18,7 @@ export default function CopyLinkButton() {
   return (
     <button
       onClick={copy}
-      className="rounded-md border border-brand-600 px-3 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50"
+      className="rounded-full border border-brand-600 px-3 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50"
     >
       {copied ? "Ligação copiada" : "Copiar ligação"}
     </button>

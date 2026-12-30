@@ -188,7 +188,7 @@ export default function StatusBoard({
           <h2 className="mb-2 text-sm font-semibold text-gray-700">
             {UNIT_LABELS[g.code] ?? g.code} <span className="font-normal text-gray-400">({g.items.length})</span>
           </h2>
-          <ul className="divide-y rounded-md border bg-white">
+          <ul className="divide-y rounded-xl border border-surface-border bg-white shadow-card">
             {g.items.map((s) => {
               const expanded = open.has(s.id);
               return (
@@ -401,7 +401,7 @@ function AdminSystemControls({
               onCall(`/api/status/systems/${system.id}/components`, "POST", { name, kind });
               setName("");
             }}
-            className="rounded-md bg-brand-600 px-2.5 py-1 font-medium text-white hover:bg-brand-700 disabled:opacity-50"
+            className="rounded-full bg-brand-600 shadow-sm transition-shadow hover:shadow-md px-2.5 py-1 font-medium text-white hover:bg-brand-700 disabled:opacity-50"
           >
             + Componente
           </button>
@@ -427,7 +427,7 @@ function AdminSystemControls({
                   setBatch("");
                   setReplace(false);
                 }}
-                className="rounded-md bg-brand-600 px-2.5 py-1 font-medium text-white hover:bg-brand-700 disabled:opacity-50"
+                className="rounded-full bg-brand-600 shadow-sm transition-shadow hover:shadow-md px-2.5 py-1 font-medium text-white hover:bg-brand-700 disabled:opacity-50"
               >
                 Criar em lote
               </button>
@@ -500,7 +500,7 @@ function BulkBar({
       {picked.size > 0 && (
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-medium text-gray-700">Marcar selecionados como:</span>
-          <div className="flex w-full overflow-hidden rounded-md border bg-white sm:w-auto">
+          <div className="flex w-full overflow-hidden rounded-xl border border-surface-border bg-white shadow-card sm:w-auto">
             {ACTIONS.map((a) => (
               <button
                 key={a}

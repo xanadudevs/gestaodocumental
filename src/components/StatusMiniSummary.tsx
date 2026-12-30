@@ -8,7 +8,7 @@ const ORDER = ["OK", "DEGRADED", "DOWN", "UNKNOWN"] as const;
 export default function StatusMiniSummary({ summary }: { summary: StatusSummary }) {
   const { systems } = summary;
   return (
-    <div className="mb-4 rounded-md border bg-white p-3">
+    <div className="mb-4 rounded-xl border border-surface-border bg-white shadow-card p-3">
       <p className="text-sm">
         <span className="text-xl font-semibold">{summary.pctOk.toLocaleString("pt-PT")}%</span>{" "}
         <span className="text-gray-500">

@@ -30,7 +30,7 @@ export default async function NewDocumentPage() {
       <h1 className="mb-4 text-xl font-semibold">Novo documento</h1>
       <div className="grid gap-4 sm:grid-cols-3">
         {OPTIONS.map((o) => (
-          <Link key={o.href} href={o.href} className="rounded-md border bg-white p-4 hover:border-brand-500">
+          <Link key={o.href} href={o.href} className="rounded-xl border border-surface-border bg-white shadow-card p-4 hover:border-brand-500">
             <p className="font-semibold text-brand-700">{o.title}</p>
             <p className="mt-1 text-sm text-gray-600">{o.text}</p>
           </Link>

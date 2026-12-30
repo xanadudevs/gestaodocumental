@@ -33,14 +33,14 @@ export default function DecisionForm({ documentId }: { documentId: string }) {
   }
 
   return (
-    <div className="rounded-md border bg-white p-4">
+    <div className="rounded-xl border border-surface-border bg-white shadow-card p-4">
       <h2 className="mb-2 text-sm font-semibold">Decisão de aprovação</h2>
       <textarea
         value={reason}
         onChange={(e) => setReason(e.target.value)}
         placeholder="Motivo (obrigatório se rejeitares)"
         rows={2}
-        className="mb-3 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+        className="mb-3 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 text-sm"
       />
       {error && <p className="mb-2 text-sm text-red-600">{error}</p>}
       <div className="flex gap-2">

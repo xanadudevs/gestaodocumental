@@ -181,7 +181,7 @@ export default async function DocumentDetailPage({ params }: { params: Promise<{
         ← Documentos
       </Link>
 
-      <div className="rounded-md border bg-white p-5">
+      <div className="rounded-xl border border-surface-border bg-white shadow-card p-5">
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
             {document.reference && <p className="font-mono text-sm text-gray-500">{document.reference}</p>}
@@ -205,7 +205,7 @@ export default async function DocumentDetailPage({ params }: { params: Promise<{
           {hasTemplate(document.type) && (
             <a
               href={`/api/documents/${document.id}/docx`}
-              className="rounded-md bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
+              className="rounded-full bg-brand-600 shadow-sm transition-shadow hover:shadow-md px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
             >
               Descarregar Word
             </a>
@@ -215,7 +215,7 @@ export default async function DocumentDetailPage({ params }: { params: Promise<{
               href={`/api/documents/${document.id}/file`}
               target="_blank"
               rel="noreferrer"
-              className="rounded-md border border-brand-600 px-3 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50"
+              className="rounded-full border border-brand-600 px-3 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50"
             >
               Ver ficheiro ({document.fileName})
             </a>
@@ -254,7 +254,7 @@ export default async function DocumentDetailPage({ params }: { params: Promise<{
       )}
 
       {outgoing && (
-        <div className="flex flex-col gap-3 rounded-md border bg-white p-5">
+        <div className="flex flex-col gap-3 rounded-xl border border-surface-border bg-white shadow-card p-5">
           <h2 className="text-sm font-semibold">Conteúdo</h2>
           {document.type === DocumentType.INFORMACAO ? (
             <>
@@ -280,7 +280,7 @@ export default async function DocumentDetailPage({ params }: { params: Promise<{
         </div>
       )}
 
-      <div className="rounded-md border bg-white p-5">
+      <div className="rounded-xl border border-surface-border bg-white shadow-card p-5">
         <h2 className="mb-3 text-sm font-semibold">Anexos</h2>
         {document.attachments.length === 0 ? (
           <p className="text-sm text-gray-400">Sem anexos.</p>
@@ -309,7 +309,7 @@ export default async function DocumentDetailPage({ params }: { params: Promise<{
           )}
       </div>
 
-      <div className="rounded-md border bg-white p-5">
+      <div className="rounded-xl border border-surface-border bg-white shadow-card p-5">
         <h2 className="mb-3 text-sm font-semibold">Circuito</h2>
         <ol className="flex flex-col gap-3 text-sm text-gray-600">
           {document.auditLogs
@@ -337,7 +337,7 @@ export default async function DocumentDetailPage({ params }: { params: Promise<{
         </ol>
       </div>
 
-      <div className="rounded-md border bg-white p-5">
+      <div className="rounded-xl border border-surface-border bg-white shadow-card p-5">
         <h2 className="mb-3 text-sm font-semibold">Comentários</h2>
         <div className="mb-4 flex flex-col gap-3">
           {document.comments.length === 0 && <p className="text-sm text-gray-400">Sem comentários ainda.</p>}

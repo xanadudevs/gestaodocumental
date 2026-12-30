@@ -7,7 +7,7 @@ type Unit = { id: string; label: string; name: string };
 type Signatario = { unidade: string; nome: string };
 type Data = Record<string, unknown>;
 
-const inputClass = "w-full rounded-md border border-gray-300 px-3 py-2 text-sm";
+const inputClass = "w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 text-sm";
 const PARAGRAPH_HINT = "Um parágrafo por linha.";
 
 function Field({
@@ -113,7 +113,7 @@ export default function OutgoingForm({
     <form onSubmit={handleSubmit} className="flex max-w-3xl flex-col gap-5">
       {kind === "INFORMACAO" ? (
         <>
-          <fieldset className="grid gap-4 rounded-md border bg-white p-4 sm:grid-cols-2">
+          <fieldset className="grid gap-4 rounded-xl border border-surface-border bg-white shadow-card p-4 sm:grid-cols-2">
             <legend className="px-1 text-sm font-semibold">Identificação</legend>
             {unitSelect}
             <Field label="Destinatário">
@@ -137,7 +137,7 @@ export default function OutgoingForm({
             </Field>
           </fieldset>
 
-          <fieldset className="flex flex-col gap-4 rounded-md border bg-white p-4">
+          <fieldset className="flex flex-col gap-4 rounded-xl border border-surface-border bg-white shadow-card p-4">
             <legend className="px-1 text-sm font-semibold">Conteúdo</legend>
             <Field label="Enquadramento" hint={PARAGRAPH_HINT}>
               <textarea name="enquadramento" rows={4} defaultValue={v("enquadramento")} className={inputClass} />
@@ -158,7 +158,7 @@ export default function OutgoingForm({
             </Field>
           </fieldset>
 
-          <fieldset className="flex flex-col gap-3 rounded-md border bg-white p-4">
+          <fieldset className="flex flex-col gap-3 rounded-xl border border-surface-border bg-white shadow-card p-4">
             <legend className="px-1 text-sm font-semibold">Assinaturas</legend>
             {signatarios.map((s, i) => (
               <div key={i} className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
@@ -195,7 +195,7 @@ export default function OutgoingForm({
         </>
       ) : (
         <>
-          <fieldset className="grid gap-4 rounded-md border bg-white p-4 sm:grid-cols-2">
+          <fieldset className="grid gap-4 rounded-xl border border-surface-border bg-white shadow-card p-4 sm:grid-cols-2">
             <legend className="px-1 text-sm font-semibold">Destinatário</legend>
             <Field label="Tratamento">
               <input name="tratamento" list="tratamentos" defaultValue={v("tratamento") || "Exmo. Senhor"} className={inputClass} />
@@ -222,7 +222,7 @@ export default function OutgoingForm({
             </Field>
           </fieldset>
 
-          <fieldset className="grid gap-4 rounded-md border bg-white p-4 sm:grid-cols-2">
+          <fieldset className="grid gap-4 rounded-xl border border-surface-border bg-white shadow-card p-4 sm:grid-cols-2">
             <legend className="px-1 text-sm font-semibold">Identificação</legend>
             {unitSelect}
             <Field label="V/ Refª (opcional)">
@@ -233,7 +233,7 @@ export default function OutgoingForm({
             </Field>
           </fieldset>
 
-          <fieldset className="flex flex-col gap-4 rounded-md border bg-white p-4">
+          <fieldset className="flex flex-col gap-4 rounded-xl border border-surface-border bg-white shadow-card p-4">
             <legend className="px-1 text-sm font-semibold">Texto</legend>
             <Field label="Saudação">
               <input name="saudacao" defaultValue={v("saudacao") || "Exmo. Senhor,"} className={inputClass} />
@@ -246,7 +246,7 @@ export default function OutgoingForm({
             </Field>
           </fieldset>
 
-          <fieldset className="grid gap-4 rounded-md border bg-white p-4 sm:grid-cols-3">
+          <fieldset className="grid gap-4 rounded-xl border border-surface-border bg-white shadow-card p-4 sm:grid-cols-3">
             <legend className="px-1 text-sm font-semibold">Assinatura</legend>
             <Field label="Cargo de quem assina">
               <input name="signatarioCargo" defaultValue={v("signatarioCargo") || "O Diretor"} className={inputClass} />
@@ -262,7 +262,7 @@ export default function OutgoingForm({
       )}
 
       {!documentId && (
-        <fieldset className="rounded-md border bg-white p-4">
+        <fieldset className="rounded-xl border border-surface-border bg-white shadow-card p-4">
           <legend className="px-1 text-sm font-semibold">Anexos (opcional)</legend>
           <input name="files" type="file" multiple className={inputClass} />
         </fieldset>
@@ -272,7 +272,7 @@ export default function OutgoingForm({
       <button
         type="submit"
         disabled={submitting}
-        className="rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+        className="rounded-full bg-brand-600 shadow-sm transition-shadow hover:shadow-md px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
       >
         {submitting ? "A guardar..." : documentId ? "Guardar alterações" : "Criar rascunho"}
       </button>

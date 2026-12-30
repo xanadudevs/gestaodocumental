@@ -69,7 +69,7 @@ export default async function StatusOverview({ systems: given }: { systems?: Sys
       <StatusSummaryCards summary={summary} />
 
       <h2 className="mb-2 text-sm font-semibold text-gray-700">Por unidade</h2>
-      <div className="mb-6 overflow-x-auto rounded-md border bg-white">
+      <div className="mb-6 overflow-x-auto rounded-xl border border-surface-border bg-white shadow-card">
         <table className="w-full text-sm">
           <thead className="border-b bg-gray-50 text-left text-xs uppercase text-gray-500">
             <tr>
@@ -123,7 +123,7 @@ export default async function StatusOverview({ systems: given }: { systems?: Sys
           {ranked.map((s, i) => {
             const parts = affectedParts(s);
             return (
-              <li key={s.id} className="rounded-md border bg-white p-3 text-sm">
+              <li key={s.id} className="rounded-xl border border-surface-border bg-white shadow-card p-3 text-sm">
                 <div className="flex items-start justify-between gap-2">
                   <span className="font-medium">
                     <span className="mr-1.5 text-gray-400">{i + 1}.</span>
@@ -143,7 +143,7 @@ export default async function StatusOverview({ systems: given }: { systems?: Sys
             );
           })}
         </ul>
-        <div className="mb-6 hidden overflow-x-auto rounded-md border bg-white sm:block">
+        <div className="mb-6 hidden overflow-x-auto rounded-xl border border-surface-border bg-white shadow-card sm:block">
           <table className="w-full text-sm">
             <thead className="border-b bg-gray-50 text-left text-xs uppercase text-gray-500">
               <tr>
