@@ -5,16 +5,36 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 type Person = { id: string; label: string };
-type Action = "FORWARD" | "OPINION" | "SUBMIT" | "APPROVE" | "RETURN" | "CLOSE" | "SEND" | "EDIT";
+type Contract = { id: string; label: string };
+type Action =
+  | "FORWARD"
+  | "OPINION"
+  | "SUBMIT"
+  | "APPROVE"
+  | "REJECT"
+  | "ESCALATE"
+  | "REASSIGN"
+  | "RETURN"
+  | "CLOSE"
+  | "SEND"
+  | "EDIT";
 
 const CONFIG: Record<
   Exclude<Action, "EDIT">,
-  { label: string; button: string; person?: "required" | "optional"; text?: "required" | "optional"; textLabel?: string; style: string }
+  {
+    label: string;
+    button: string;
+    requires?: "person" | "contract";
+    personOptional?: boolean;
+    text?: "required" | "optional";
+    textLabel?: string;
+    style: string;
+  }
 > = {
   FORWARD: {
     label: "Encaminhar",
     button: "Encaminhar",
-    person: "required",
+    requires: "person",
     text: "optional",
     textLabel: "Despacho / instruções (opcional)",
     style: "bg-brand-600 hover:bg-brand-700 text-white",
@@ -22,7 +42,8 @@ const CONFIG: Record<
   OPINION: {
     label: "Dar parecer",
     button: "Enviar parecer",
-    person: "optional",
+    requires: "person",
+    personOptional: true,
     text: "required",
     textLabel: "Parecer",
     style: "bg-brand-600 hover:bg-brand-700 text-white",
@@ -30,7 +51,7 @@ const CONFIG: Record<
   SUBMIT: {
     label: "Submeter para apreciação",
     button: "Submeter",
-    person: "required",
+    requires: "person",
     text: "optional",
     textLabel: "Nota (opcional)",
     style: "bg-brand-600 hover:bg-brand-700 text-white",
@@ -41,6 +62,26 @@ const CONFIG: Record<
     text: "optional",
     textLabel: "Despacho (opcional, aparece no Word)",
     style: "bg-green-600 hover:bg-green-700 text-white",
+  },
+  REJECT: {
+    label: "Recusar",
+    button: "Recusar",
+    text: "required",
+    textLabel: "Motivo da recusa",
+    style: "bg-red-600 hover:bg-red-700 text-white",
+  },
+  ESCALATE: {
+    label: "Enviar para parecer do dirigente",
+    button: "Enviar",
+    text: "optional",
+    textLabel: "Nota para o dirigente (opcional)",
+    style: "bg-blue-600 hover:bg-blue-700 text-white",
+  },
+  REASSIGN: {
+    label: "Reenviar para o contrato certo",
+    button: "Reenviar",
+    requires: "contract",
+    style: "bg-brand-600 hover:bg-brand-700 text-white",
   },
   RETURN: {
     label: "Devolver ao autor",
@@ -69,17 +110,21 @@ export default function DocumentActions({
   documentId,
   actions,
   people,
+  contracts,
   defaults,
 }: {
   documentId: string;
   actions: Action[];
   people: Person[];
+  // Só é preciso quando REASSIGN está disponível.
+  contracts?: Contract[];
   // pessoa sugerida por ação, ex: para quem volta o parecer
   defaults: Partial<Record<Action, string>>;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState<Exclude<Action, "EDIT"> | null>(null);
   const [toUserId, setToUserId] = useState("");
+  const [contractId, setContractId] = useState("");
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -87,6 +132,7 @@ export default function DocumentActions({
   function choose(action: Exclude<Action, "EDIT">) {
     setOpen(action);
     setToUserId(defaults[action] ?? "");
+    setContractId("");
     setText("");
     setError(null);
   }
@@ -94,7 +140,8 @@ export default function DocumentActions({
   async function run() {
     if (!open) return;
     const cfg = CONFIG[open];
-    if (cfg.person === "required" && !toUserId) return setError("Escolhe a pessoa.");
+    if (cfg.requires === "person" && !cfg.personOptional && !toUserId) return setError("Escolhe a pessoa.");
+    if (cfg.requires === "contract" && !contractId) return setError("Escolhe o contrato.");
     if (cfg.text === "required" && !text.trim()) return setError(`Preenche: ${cfg.textLabel}.`);
     setSubmitting(true);
     setError(null);
@@ -102,7 +149,12 @@ export default function DocumentActions({
       const res = await fetch(`/api/documents/${documentId}/action`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: open, toUserId: toUserId || undefined, text: text.trim() || undefined }),
+        body: JSON.stringify({
+          action: open,
+          toUserId: toUserId || undefined,
+          contractId: contractId || undefined,
+          text: text.trim() || undefined,
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Erro ao registar");
@@ -145,7 +197,7 @@ export default function DocumentActions({
 
       {open && cfg && (
         <div className="mt-4 flex flex-col gap-3 border-t pt-4">
-          {cfg.person && (
+          {cfg.requires === "person" && (
             <div>
               <label className="mb-1 block text-sm font-medium">
                 {open === "OPINION" ? "Enviar parecer para" : open === "SUBMIT" ? "Superior que vai apreciar" : "Encaminhar para"}
@@ -155,10 +207,27 @@ export default function DocumentActions({
                 onChange={(e) => setToUserId(e.target.value)}
                 className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
               >
-                <option value="">{cfg.person === "optional" ? "Quem me enviou o documento" : "Escolhe"}</option>
+                <option value="">{cfg.personOptional ? "Quem me enviou o documento" : "Escolhe"}</option>
                 {people.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+          {cfg.requires === "contract" && (
+            <div>
+              <label className="mb-1 block text-sm font-medium">Contrato correto</label>
+              <select
+                value={contractId}
+                onChange={(e) => setContractId(e.target.value)}
+                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              >
+                <option value="">Escolhe</option>
+                {(contracts ?? []).map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.label}
                   </option>
                 ))}
               </select>

@@ -8,6 +8,7 @@ import { destinationOf, informacaoSchema, oficioSchema } from "@/lib/documentFor
 import { nextReference } from "@/lib/references";
 import { COORDINATION_NAMES, ORG_CHART } from "@/lib/orgChart";
 import { saveAttachments } from "@/lib/attachments";
+import { extractInvoiceData } from "@/lib/invoiceExtract";
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -72,7 +73,17 @@ export async function POST(req: NextRequest) {
     const title = str("title");
     if (!title) return NextResponse.json({ error: "Assunto em falta" }, { status: 400 });
 
-    const holderId = str("holderId") || (await findDirector(prisma))?.id;
+    // Fatura com contrato escolhido: vai direto para o gestor do contrato,
+    // sem passar pelo Diretor (ver src/lib/documents.ts).
+    const contractId = type === DocumentType.INVOICE ? str("contractId") : "";
+    const contract = contractId
+      ? await prisma.contract.findFirst({ where: { id: contractId, active: true } })
+      : null;
+    if (contractId && !contract) {
+      return NextResponse.json({ error: "Contrato inválido" }, { status: 400 });
+    }
+
+    const holderId = contract ? contract.managerId : str("holderId") || (await findDirector(prisma))?.id;
     const holder = holderId ? await prisma.user.findUnique({ where: { id: holderId } }) : null;
     if (!holder) return NextResponse.json({ error: "Escolhe para quem vai a entrada" }, { status: 400 });
 
@@ -87,11 +98,12 @@ export async function POST(req: NextRequest) {
         description: str("description") || null,
         type,
         flow: DocumentFlow.IN,
-        status: DocumentStatus.RECEIVED,
+        status: contract ? DocumentStatus.PENDING_VALIDATION : DocumentStatus.RECEIVED,
         origin: str("origin") || defaultOrigin(type) || null,
         externalRef: str("externalRef") || null,
         receivedAt,
         unitId: direction.id,
+        contractId: contract?.id ?? null,
         uploadedById: session.user.id,
         holderId: holder.id,
         auditLogs: {
@@ -100,6 +112,10 @@ export async function POST(req: NextRequest) {
       },
       select: { id: true },
     });
+
+    if (contract && files.length > 0) {
+      await extractInvoiceData(created.id, session.user.id, files[0]);
+    }
   } else if (kind === DocumentType.INFORMACAO || kind === DocumentType.OFICIO) {
     const schema = kind === DocumentType.INFORMACAO ? informacaoSchema : oficioSchema;
     let raw: unknown;

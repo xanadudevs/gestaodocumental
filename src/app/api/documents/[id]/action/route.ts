@@ -4,11 +4,12 @@ import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AuditAction, DocumentStatus } from "@/lib/enums";
-import { DocumentActionType, availableActions } from "@/lib/documents";
+import { DocumentActionType, availableActions, findDirector, isContractInvoice } from "@/lib/documents";
 
 const schema = z.object({
   action: z.nativeEnum(DocumentActionType),
   toUserId: z.string().optional(),
+  contractId: z.string().optional(),
   text: z.string().trim().max(5000).optional(),
 });
 
@@ -20,7 +21,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const parsed = schema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: "Ação inválida" }, { status: 400 });
-  const { action, toUserId } = parsed.data;
+  const { action, toUserId, contractId } = parsed.data;
   const text = parsed.data.text || null;
 
   const { id } = await params;
@@ -80,9 +81,34 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       break;
     }
     case DocumentActionType.APPROVE:
-      data = { status: DocumentStatus.APPROVED, decidedAt: new Date(), decisionReason: text, holderId: doc.uploadedById };
-      log = { action: AuditAction.APPROVED, targetId: doc.uploadedById };
+      if (isContractInvoice(doc)) {
+        // Fatura: aprovar fecha o processo (não volta para a DF).
+        data = { status: DocumentStatus.APPROVED, decidedAt: new Date(), decisionReason: text, holderId: null };
+        log = { action: AuditAction.APPROVED };
+      } else {
+        data = { status: DocumentStatus.APPROVED, decidedAt: new Date(), decisionReason: text, holderId: doc.uploadedById };
+        log = { action: AuditAction.APPROVED, targetId: doc.uploadedById };
+      }
       break;
+    case DocumentActionType.REJECT:
+      data = { status: DocumentStatus.REJECTED, decidedAt: new Date(), decisionReason: text, holderId: null };
+      log = { action: AuditAction.REJECTED };
+      break;
+    case DocumentActionType.ESCALATE: {
+      const director = await findDirector(prisma);
+      if (!director) return NextResponse.json({ error: "Não há dirigente configurado" }, { status: 400 });
+      data = { status: DocumentStatus.PENDING_OPINION, holderId: director.id };
+      log = { action: AuditAction.ESCALATED, targetId: director.id };
+      break;
+    }
+    case DocumentActionType.REASSIGN: {
+      if (!contractId) return NextResponse.json({ error: "Escolhe o contrato correto" }, { status: 400 });
+      const contract = await prisma.contract.findFirst({ where: { id: contractId, active: true } });
+      if (!contract) return NextResponse.json({ error: "Contrato inválido" }, { status: 400 });
+      data = { status: DocumentStatus.PENDING_VALIDATION, holderId: contract.managerId, contractId: contract.id };
+      log = { action: AuditAction.FORWARDED, targetId: contract.managerId };
+      break;
+    }
     case DocumentActionType.RETURN:
       if (!text) return NextResponse.json({ error: "Indica o que é preciso corrigir" }, { status: 400 });
       data = { status: DocumentStatus.RETURNED, holderId: doc.uploadedById };
