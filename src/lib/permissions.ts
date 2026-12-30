@@ -8,6 +8,12 @@ export function canManageUsers(role: Role) {
   return role === Role.ADMIN;
 }
 
+// Gerir contratos (criar, mudar gestor): só ADMIN - define quem valida
+// cada fatura, é uma decisão organizacional.
+export function canManageContracts(role: Role) {
+  return role === Role.ADMIN;
+}
+
 export function canDecideOn(role: Role, approverId: string | null, userId: string) {
   if (role === Role.ADMIN) return true;
   if (role === Role.APPROVER && approverId === userId) return true;

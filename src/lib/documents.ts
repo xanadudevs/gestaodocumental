@@ -23,6 +23,13 @@ export function isOutgoing(doc: { flow: string }) {
   return doc.flow === DocumentFlow.OUT;
 }
 
+// Fatura associada a um contrato: tem o seu próprio circuito (gestor do
+// contrato valida horas/rates/valor, pode escalar ao Diretor ou devolver
+// se foi enviada ao gestor errado) em vez do circuito genérico de entradas.
+export function isContractInvoice(doc: { type: string; contractId: string | null }) {
+  return doc.type === DocumentType.INVOICE && !!doc.contractId;
+}
+
 // Documentos antigos (antes do circuito novo) não têm referência.
 export function isLegacy(doc: { reference: string | null }) {
   return !doc.reference;
@@ -52,8 +59,11 @@ export const DocumentActionType = {
   FORWARD: "FORWARD", // encaminhar (para baixo ou para o lado)
   OPINION: "OPINION", // dar parecer e devolver para cima
   SUBMIT: "SUBMIT", // autor submete informação/ofício para apreciação
-  APPROVE: "APPROVE", // Diretor aprova (despacho)
-  RETURN: "RETURN", // devolver ao autor para corrigir
+  APPROVE: "APPROVE", // Diretor aprova (despacho); ou gestor/Diretor aprova fatura
+  REJECT: "REJECT", // gestor/Diretor recusa a fatura
+  ESCALATE: "ESCALATE", // gestor do contrato envia a fatura para parecer final do Diretor
+  REASSIGN: "REASSIGN", // autor reenvia a fatura devolvida para outro contrato/gestor
+  RETURN: "RETURN", // devolver ao autor para corrigir (ou por ser o gestor errado)
   CLOSE: "CLOSE", // concluir uma entrada
   SEND: "SEND", // marcar informação/ofício aprovado como enviado
   EDIT: "EDIT", // editar o conteúdo (rascunho/devolvido)
@@ -61,11 +71,13 @@ export const DocumentActionType = {
 export type DocumentActionType = (typeof DocumentActionType)[keyof typeof DocumentActionType];
 
 type DocForActions = {
+  type: string;
   flow: string;
   status: string;
   reference: string | null;
   holderId: string | null;
   uploadedById: string;
+  contractId: string | null;
 };
 
 // Ações que o utilizador pode fazer agora sobre o documento.
@@ -77,6 +89,21 @@ export function availableActions(doc: DocForActions, user: Actor): DocumentActio
   const actions: DocumentActionType[] = [];
 
   if (!isOutgoing(doc)) {
+    if (isContractInvoice(doc)) {
+      if (doc.status === DocumentStatus.PENDING_VALIDATION && holds) {
+        actions.push(
+          DocumentActionType.APPROVE,
+          DocumentActionType.REJECT,
+          DocumentActionType.ESCALATE,
+          DocumentActionType.RETURN
+        );
+      } else if (doc.status === DocumentStatus.PENDING_OPINION && holds && isDirector(user)) {
+        actions.push(DocumentActionType.APPROVE, DocumentActionType.REJECT);
+      } else if (doc.status === DocumentStatus.RETURNED && holds) {
+        actions.push(DocumentActionType.REASSIGN);
+      }
+      return actions;
+    }
     if ((doc.status === DocumentStatus.RECEIVED || doc.status === DocumentStatus.IN_PROGRESS) && holds) {
       actions.push(DocumentActionType.FORWARD);
       if (doc.status === DocumentStatus.IN_PROGRESS) actions.push(DocumentActionType.OPINION);

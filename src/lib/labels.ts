@@ -13,6 +13,8 @@ export const DOCUMENT_STATUS_LABELS: Record<string, string> = {
   RECEIVED: "Por distribuir",
   IN_PROGRESS: "Em tratamento",
   CLOSED: "Concluído",
+  PENDING_VALIDATION: "Em validação",
+  PENDING_OPINION: "Aguarda parecer do dirigente",
   DRAFT: "Rascunho",
   IN_REVIEW: "Em apreciação",
   RETURNED: "Devolvido",
@@ -46,6 +48,8 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   CLOSED: "concluiu",
   SENT: "marcou como enviado",
   ATTACHED: "anexou ficheiro(s)",
+  ESCALATED: "enviou para parecer final do dirigente",
+  EXTRACTED: "leu automaticamente o ficheiro",
 };
 
 export function formatUserOrg(user: { unit?: { name: string } | null; level?: string | null }) {

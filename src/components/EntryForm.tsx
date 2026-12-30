@@ -2,10 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { DocumentType } from "@/lib/enums";
 import { DOCUMENT_TYPE_LABELS } from "@/lib/labels";
 
 type Person = { id: string; label: string };
 type EntryType = { type: string; origin: string };
+type Contract = { id: string; label: string };
 
 const inputClass = "w-full rounded-md border border-gray-300 px-3 py-2 text-sm";
 
@@ -13,16 +15,21 @@ export default function EntryForm({
   types,
   people,
   directorId,
+  contracts,
 }: {
   types: EntryType[];
   people: Person[];
   directorId: string | null;
+  contracts: Contract[];
 }) {
   const router = useRouter();
   const [type, setType] = useState(types[0]?.type ?? "");
   const [origin, setOrigin] = useState(types[0]?.origin ?? "");
+  const [contractId, setContractId] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const isInvoice = type === DocumentType.INVOICE;
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -53,6 +60,7 @@ export default function EntryForm({
             onChange={(e) => {
               setType(e.target.value);
               setOrigin(types.find((t) => t.type === e.target.value)?.origin ?? "");
+              setContractId("");
             }}
             className={inputClass}
           >
@@ -96,21 +104,55 @@ export default function EntryForm({
         <label className="mb-1 block text-sm font-medium">Descrição (opcional)</label>
         <textarea name="description" rows={3} className={inputClass} />
       </div>
-      <div>
-        <label className="mb-1 block text-sm font-medium">Vai para</label>
-        <select name="holderId" defaultValue={directorId ?? ""} required className={inputClass}>
-          <option value="">Escolhe</option>
-          {people.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.label}
-            </option>
-          ))}
-        </select>
-        <p className="mt-1 text-xs text-gray-500">Normalmente o Diretor, que depois encaminha para as coordenações.</p>
-      </div>
+
+      {isInvoice && (
+        <div>
+          <label className="mb-1 block text-sm font-medium">Contrato</label>
+          <select
+            name="contractId"
+            value={contractId}
+            onChange={(e) => setContractId(e.target.value)}
+            className={inputClass}
+          >
+            <option value="">Sem contrato (escolher destinatário abaixo)</option>
+            {contracts.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+          <p className="mt-1 text-xs text-gray-500">
+            {contractId
+              ? "Vai diretamente para o gestor deste contrato, que valida horas, rates e valor final."
+              : "Sem contrato escolhido, segue o circuito normal (começa no Diretor)."}
+          </p>
+        </div>
+      )}
+
+      {!(isInvoice && contractId) && (
+        <div>
+          <label className="mb-1 block text-sm font-medium">Vai para</label>
+          <select name="holderId" defaultValue={directorId ?? ""} required className={inputClass}>
+            <option value="">Escolhe</option>
+            {people.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+          <p className="mt-1 text-xs text-gray-500">Normalmente o Diretor, que depois encaminha para as coordenações.</p>
+        </div>
+      )}
+
       <div>
         <label className="mb-1 block text-sm font-medium">Ficheiros (fatura, email, ofício…)</label>
         <input name="files" type="file" multiple className={inputClass} />
+        {isInvoice && (
+          <p className="mt-1 text-xs text-gray-500">
+            O primeiro ficheiro é lido automaticamente (quando configurado) para preencher horas,
+            rates e valor - o gestor do contrato confirma/corrige antes de decidir.
+          </p>
+        )}
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
       <button

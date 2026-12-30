@@ -40,6 +40,8 @@ model User {
   comments          Comment[]
   auditLogs         AuditLog[]
 
+  contractsManaged Contract[] @relation("ContractManager")
+
   licenseRequestsMade     LicenseRequest[] @relation("LicenseRequestedBy")
   licenseRequestsToDecide LicenseRequest[] @relation("LicenseCoordinator")
   licenseEvents           LicenseEvent[]
@@ -64,6 +66,23 @@ model Unit {
   @@index([parentId])
 }
 
+// Contrato com um fornecedor: tem sempre um gestor de contrato, que
+// valida as faturas desse contrato (horas, rates, valor final).
+model Contract {
+  id        String   @id @default(cuid())
+  name      String // ex: nome do fornecedor / contrato
+  reference String? // nº do contrato, opcional
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  manager   User   @relation("ContractManager", fields: [managerId], references: [id])
+  managerId String
+
+  invoices Document[] @relation("DocumentContract")
+
+  @@index([managerId])
+}
+
 model Document {
   id          String  @id @default(cuid())
   // Referência, ex: 01/DANAD - UPACE/2026 (ver src/lib/references.ts). É
@@ -77,6 +96,7 @@ model Document {
   // DocumentFlow: IN (entrada: chega à Direção) | OUT (saída: informação/ofício feito cá)
   flow        String  @default("IN")
   // Entrada: RECEIVED | IN_PROGRESS | CLOSED
+  // Fatura com contrato: PENDING_VALIDATION (gestor) | PENDING_OPINION (dirigente) | APPROVED | REJECTED | RETURNED
   // Saída:   DRAFT | IN_REVIEW | RETURNED | APPROVED | SENT
   // (PENDING | APPROVED | REJECTED | DRAFT dos documentos antigos continuam válidos)
   status      String  @default("DRAFT")
@@ -85,7 +105,7 @@ model Document {
   origin      String?
   // Saída: para quem vai (Conselho de Administração, outra direção, entidade externa)
   destination String?
-  // Referência externa (V/Refª)
+  // Referência externa (V/Refª, ou nº da fatura)
   externalRef String?
   receivedAt  DateTime?
   sentAt      DateTime?
@@ -93,6 +113,14 @@ model Document {
   // Unidade dona da numeração (entradas: a Direção; saídas: quem emite)
   unit   Unit?   @relation("DocumentUnit", fields: [unitId], references: [id])
   unitId String?
+
+  // Fatura associada a um contrato: routing automático para o gestor do
+  // contrato, sem passar pelo Diretor (ver src/lib/documents.ts).
+  contract      Contract? @relation("DocumentContract", fields: [contractId], references: [id])
+  contractId    String?
+  // Valor final da fatura, confirmado pelo gestor (pode vir de leitura
+  // automática do ficheiro - ver src/lib/invoiceExtract.ts - e ser editado).
+  invoiceTotal  Float?
 
   // Campos do formulário (informação/ofício), usados para gerar o Word
   formData Json?
@@ -120,9 +148,10 @@ model Document {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  comments    Comment[]
-  auditLogs   AuditLog[]
-  attachments DocumentAttachment[]
+  comments     Comment[]
+  auditLogs    AuditLog[]
+  attachments  DocumentAttachment[]
+  invoiceLines InvoiceLine[]
 
   @@index([status])
   @@index([approverId])
@@ -130,6 +159,25 @@ model Document {
   @@index([uploadedById])
   @@index([flow, type])
   @@index([reference])
+  @@index([contractId])
+}
+
+// Linha de fatura (recurso/horas/rate), para o gestor do contrato validar
+// horas vs rates vs valor final. Criadas pela leitura automática do
+// ficheiro (quando configurada) e sempre editáveis antes da decisão.
+model InvoiceLine {
+  id          String  @id @default(cuid())
+  resource    String? // pessoa/recurso a que a linha diz respeito
+  description String?
+  hours       Float?
+  rate        Float? // valor/hora
+  amount      Float? // hours*rate, ou valor direto se a fatura não for por horas
+  order       Int     @default(0)
+
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  documentId String
+
+  @@index([documentId])
 }
 
 model DocumentAttachment {

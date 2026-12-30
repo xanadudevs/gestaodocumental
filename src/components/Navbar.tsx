@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { canManageLicenses, canManageUsers } from "@/lib/permissions";
+import { canManageContracts, canManageLicenses, canManageUsers } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { DocumentStatus, LicenseStatus } from "@/lib/enums";
 import { ROLE_LABELS } from "@/lib/labels";
@@ -78,6 +78,11 @@ export default async function Navbar() {
                 </span>
               )}
             </Link>
+            {canManageContracts(session.user.role) && (
+              <Link href="/admin/contracts" className="hover:text-brand-600">
+                Contratos
+              </Link>
+            )}
             {canManageUsers(session.user.role) && (
               <Link href="/admin/users" className="hover:text-brand-600">
                 Utilizadores

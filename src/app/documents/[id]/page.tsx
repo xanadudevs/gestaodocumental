@@ -9,10 +9,19 @@ import SubmitForm from "@/components/SubmitForm";
 import CommentForm from "@/components/CommentForm";
 import DocumentActions from "@/components/DocumentActions";
 import AttachmentUpload from "@/components/AttachmentUpload";
+import InvoiceValidation from "@/components/InvoiceValidation";
 import { DOCUMENT_TYPE_LABELS, AUDIT_ACTION_LABELS, formatDate, formatUserOrg } from "@/lib/labels";
 import { canDecideOn } from "@/lib/permissions";
-import { AuditAction, DocumentType, Level, Role } from "@/lib/enums";
-import { DocumentActionType, availableActions, isLegacy, isOutgoing, levelRank, paragraphs } from "@/lib/documents";
+import { AuditAction, DocumentStatus, DocumentType, Level, Role } from "@/lib/enums";
+import {
+  DocumentActionType,
+  availableActions,
+  isContractInvoice,
+  isLegacy,
+  isOutgoing,
+  levelRank,
+  paragraphs,
+} from "@/lib/documents";
 import { hasTemplate } from "@/lib/docx";
 import { getPeople } from "@/lib/people";
 import { configuredCoordinator } from "@/lib/orgChart";
@@ -23,9 +32,11 @@ const TEXT_ACTIONS = new Set<string>([
   AuditAction.OPINION,
   AuditAction.SUBMITTED,
   AuditAction.APPROVED,
+  AuditAction.REJECTED,
   AuditAction.RETURNED,
   AuditAction.CLOSED,
   AuditAction.SENT,
+  AuditAction.ESCALATED,
 ]);
 
 function Section({ title, text }: { title: string; text: unknown }) {
@@ -52,6 +63,8 @@ export default async function DocumentDetailPage({ params }: { params: Promise<{
     where: { id },
     include: {
       unit: { select: { name: true } },
+      contract: { select: { id: true, name: true, reference: true } },
+      invoiceLines: { orderBy: { order: "asc" } },
       uploadedBy: { select: { id: true, name: true, email: true, level: true, unit: { select: { name: true } } } },
       holder: { select: { id: true, name: true, email: true, level: true, unit: { select: { name: true } } } },
       approver: { select: { id: true, name: true, email: true, level: true, unit: { select: { name: true } } } },
@@ -76,8 +89,18 @@ export default async function DocumentDetailPage({ params }: { params: Promise<{
 
   const legacy = isLegacy(document);
   const outgoing = isOutgoing(document);
+  const invoice = isContractInvoice(document);
   const actions = availableActions(document, me);
   const people = actions.length > 0 ? (await getPeople()).filter((p) => p.id !== me.id) : [];
+  const contracts = actions.includes(DocumentActionType.REASSIGN)
+    ? (
+        await prisma.contract.findMany({
+          where: { active: true },
+          include: { manager: { select: { name: true, email: true } } },
+          orderBy: { name: "asc" },
+        })
+      ).map((c) => ({ id: c.id, label: `${c.name} — ${c.manager.name ?? c.manager.email}` }))
+    : [];
 
   // Sugestões de destinatário:
   // - para cima (submeter, ou parecer numa informação/ofício): o
@@ -121,6 +144,18 @@ export default async function DocumentDetailPage({ params }: { params: Promise<{
           ...(document.receivedAt ? [["Data de entrada", formatDate(document.receivedAt)] as [string, React.ReactNode]] : []),
         ] as [string, React.ReactNode][])),
     ...(document.externalRef ? [["Referência externa", document.externalRef] as [string, React.ReactNode]] : []),
+    ...(document.contract
+      ? ([["Contrato", `${document.contract.name}${document.contract.reference ? ` (${document.contract.reference})` : ""}`]] as [
+          string,
+          React.ReactNode,
+        ][])
+      : []),
+    ...(document.invoiceTotal !== null
+      ? ([["Valor da fatura", `${document.invoiceTotal.toLocaleString("pt-PT", { minimumFractionDigits: 2 })} €`]] as [
+          string,
+          React.ReactNode,
+        ][])
+      : []),
     [
       outgoing ? "Autor" : "Registado por",
       `${document.uploadedBy.name ?? document.uploadedBy.email}${formatUserOrg(document.uploadedBy) ? ` (${formatUserOrg(document.uploadedBy)})` : ""}`,
@@ -188,10 +223,34 @@ export default async function DocumentDetailPage({ params }: { params: Promise<{
         </div>
       </div>
 
-      {!legacy && <DocumentActions documentId={document.id} actions={actions} people={people} defaults={defaults} />}
+      {!legacy && (
+        <DocumentActions
+          documentId={document.id}
+          actions={actions}
+          people={people}
+          contracts={contracts}
+          defaults={defaults}
+        />
+      )}
       {legacy && document.status === "PENDING" && canDecideLegacy && <DecisionForm documentId={document.id} />}
       {legacy && (document.status === "DRAFT" || document.status === "REJECTED") && isOwner && (
         <SubmitForm documentId={document.id} approvers={legacyApprovers} />
+      )}
+
+      {invoice && (
+        <InvoiceValidation
+          documentId={document.id}
+          initialLines={document.invoiceLines.map((l) => ({
+            id: l.id,
+            resource: l.resource ?? "",
+            description: l.description ?? "",
+            hours: l.hours !== null ? String(l.hours) : "",
+            rate: l.rate !== null ? String(l.rate) : "",
+            amount: l.amount !== null ? String(l.amount) : "",
+          }))}
+          initialTotal={document.invoiceTotal !== null ? String(document.invoiceTotal) : ""}
+          editable={document.status === DocumentStatus.PENDING_VALIDATION && (document.holderId === me.id || me.role === Role.ADMIN)}
+        />
       )}
 
       {outgoing && (

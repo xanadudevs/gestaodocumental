@@ -45,6 +45,20 @@ documento. Os códigos das unidades estão em `src/lib/orgChart.ts`.
    documento.
 5. O Diretor **conclui** a entrada.
 
+**Faturas com contrato** (menu "Contratos", só ADMIN): cada contrato tem um
+**gestor** que valida as faturas desse fornecedor. Ao registar uma fatura
+escolhendo o contrato, salta o Diretor e vai **diretamente para o gestor**:
+
+1. O gestor confirma as **linhas da fatura** (recurso, horas, rate, valor) -
+   vêm pré-preenchidas pela leitura automática do ficheiro, se
+   `ANTHROPIC_API_KEY` estiver configurada (ver `.env.example`); sem isso,
+   preenche à mão. Pode sempre editar antes de decidir.
+2. Depois: **aprova** (fecha o processo), **recusa**, ou **envia para
+   parecer final do dirigente** (ex: valor elevado ou caso de dúvida) - aí
+   o Diretor é que aprova ou recusa.
+3. Se a fatura foi enviada ao gestor errado, **devolve** - volta a quem a
+   registou, que **reenvia** escolhendo o contrato certo.
+
 **Informações e ofícios** (botões "+ Informação" e "+ Ofício"):
 
 1. O autor preenche o formulário (os campos seguem os templates) e fica

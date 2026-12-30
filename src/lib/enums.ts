@@ -56,6 +56,9 @@ export const DocumentStatus = {
   RECEIVED: "RECEIVED",
   IN_PROGRESS: "IN_PROGRESS",
   CLOSED: "CLOSED",
+  // Fatura com contrato (ver src/lib/documents.ts)
+  PENDING_VALIDATION: "PENDING_VALIDATION", // com o gestor do contrato
+  PENDING_OPINION: "PENDING_OPINION", // com o dirigente, parecer final
   // Saídas
   DRAFT: "DRAFT",
   IN_REVIEW: "IN_REVIEW",
@@ -84,6 +87,9 @@ export const AuditAction = {
   CLOSED: "CLOSED",
   SENT: "SENT",
   ATTACHED: "ATTACHED",
+  // Fatura com contrato
+  ESCALATED: "ESCALATED", // gestor envia para parecer final do dirigente
+  EXTRACTED: "EXTRACTED", // leitura automática do ficheiro (horas/rates/valor)
 } as const;
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction];
 
